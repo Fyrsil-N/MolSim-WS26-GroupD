@@ -7,14 +7,17 @@
 #include <array>
 #include <string>
 
+#include "ParticleContainer/DirectSumContainer.h"
 #include "SimulationParameters.h"
+#include "io/input/InputError.h"
 #include "io/input/YamlReader.h"
 
-// KNOWN LIMITATION: we currently only test positive paths. We could test all the failure paths with EXPECT_THROW but
-// currently the only way to get the bad inputs is through a lot of incorrect yaml files which i don't like.
+// KNOWN LIMITATION: we currently only test positive paths and a single failure example.
+// Currently the only way to get bad inputs is via a unique test file for every error which is not very practical.
 
 const std::string full_input_file = std::string(TEST_INPUT_DIR) + "/YamlReaderFullTest.yml";
 const std::string minimum_input_file = std::string(TEST_INPUT_DIR) + "/YamlReaderMinimumTest.yml";
+const std::string invalid_input_file = std::string(TEST_INPUT_DIR) + "/InvalidInputTest.yml";
 
 namespace {
 // params filled with values != any input values so if the yaml reader doesn't write them we can be sure to catch it.
@@ -106,4 +109,16 @@ TEST(YamlReaderTest, readInSimulationOptionalsTest) {
     for (std::size_t d = 0; d < 3; d++) {
         EXPECT_DOUBLE_EQ(params.domain_dimensions[d], expected_dimension[d]);
     }
+}
+
+// Test that a missing value / field in the simulation and scene section throws the InputError Exception, instead of
+// failing quietly to some default or exiting with some unexpected and probably unhandled error.
+TEST(YamlReaderTest, failOninvalidInputTest) {
+    io::YamlReader reader(invalid_input_file);
+    SimulationParameters params = makeDummyParams();
+    const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
+
+    EXPECT_THROW(reader.readInSimulation(params), io::InputError);
+
+    EXPECT_THROW(reader.readInParticles(*container_ptr, true), io::InputError);
 }
