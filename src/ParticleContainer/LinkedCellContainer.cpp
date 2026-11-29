@@ -7,9 +7,14 @@
 #include <algorithm>
 #include <cmath>
 
-LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_anchor, std::array<double, 3> domain_dimensions,
-                                         bool third_dim, double r_cutoff)
-    : domain_anchor(domain_anchor), third_dim(third_dim) {
+#include "SimulationParameters.h"
+
+LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anchor,
+                                         const std::array<double, 3> &domain_dimensions,
+                                         const std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions,
+                                         const bool third_dim,
+                                         const double r_cutoff)
+    : domain_anchor(domain_anchor), boundary_conditions(boundary_conditions), third_dim(third_dim) {
     for (size_t i = 0; i < domain_dimensions.size(); ++i) {
         const int inner_count = std::max(static_cast<int>(domain_dimensions[i] / r_cutoff), 1);
         cell_dimensions[i] = domain_dimensions[i] / inner_count;
@@ -23,15 +28,25 @@ LinkedCellContainer::LinkedCellContainer(std::array<double, 3> domain_anchor, st
         cell_dimensions[2] = r_cutoff;
     }
 
+
+    const int cell_count = cell_counts[0] * cell_counts[1] * cell_counts[2];
     // create one empty particle index vector per cell (including the halo cells)
-    cells.resize(static_cast<size_t>(cell_counts[0] * cell_counts[1] * cell_counts[2]));
+    cells.resize(cell_count);
+
+    reflecting_cells.resize(cell_count);
 
     // collect the inner cells and halo cells separately to make calculations easier later on (removes some nested
     // loops)
     // @TODO later on we probably need to collect halo and boundary cells per boundary not just in general
     for (size_t cell_index = 0; cell_index < cells.size(); ++cell_index) {
+        reflecting_cells[cell_index] = false;
+
         if (isHaloCell(cell_index)) {
             halo_cells.push_back(cell_index);
+
+            auto faces = cellFaces(cell_count);
+
+
         } else {
             inner_cells.push_back(cell_index);
         }
@@ -87,15 +102,17 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
     for (const auto cell : inner_cells) {
         applyForcesInCell(cells[cell], force);
         for (const auto offset : forward_stencil) {
-            // @TODO implement boundary condition for now we just dont compute interactions with halo cells
-            // @TODO this check is super expensive so get rid of it asap
-            if (!isHaloCell(cell + offset)) {
-                applyForcesBetweenCells(cells[cell], cells[cell + offset], force);
-            }
+            applyForcesBetweenCells(cells[cell], cells[cell + offset], force);
         }
     }
 
     // @TODO handle other boundary conditions by iterating over halo cells (and deleting all particles for outflow)
+    // delete all particles in halo cells
+    for (const size_t cell : halo_cells) {
+        for (const size_t i : cells[cell]) {
+            erase(static_cast<long>(i));
+        }
+    }
 }
 
 void LinkedCellContainer::applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force) {

@@ -1,6 +1,6 @@
 simulation:
   delta_t: 0.0002
-  end_t: 5
+  end_t: 2
   out_interval: 50 # optional (default = 10)
   basename: "Simulation_Output" # optional (default = MD_output)
   3d: true

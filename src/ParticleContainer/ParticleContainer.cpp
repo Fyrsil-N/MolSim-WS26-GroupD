@@ -23,6 +23,15 @@ void ParticleContainer::shrinkToFit() {
     data.types.shrink_to_fit();
 }
 
+void ParticleContainer::erase(long index) {
+    data.positions.erase(data.positions.begin() + index);
+    data.velocities.erase(data.velocities.begin() + index);
+    data.forces.erase(data.forces.begin() + index);
+    data.old_forces.erase(data.old_forces.begin() + index);
+    data.masses.erase(data.masses.begin() + index);
+    data.types.erase(data.types.begin() + index);
+}
+
 void ParticleContainer::emplaceBack(const std::array<double, 3> &x_arg, const std::array<double, 3> &v_arg,
                                     double m_arg, int type) {
     data.positions.emplace_back(x_arg);

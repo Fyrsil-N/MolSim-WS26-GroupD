@@ -70,6 +70,12 @@ class ParticleContainer {
     void shrinkToFit();
 
     /**
+     * Erases a particle
+     * @param index index of the particle to erase
+     */
+    void erase(long index);
+
+    /**
      * Creates a particle  and inserts it at the end of the Container (mirrors old Particle Constructor)
      * @param x_arg initial (x, y, z) position of the particle
      * @param v_arg initial velocity in 3D space

@@ -104,7 +104,7 @@ struct SimulationParameters {
 
     /**
      * Boundary condition for each spatial boundary (+x, -x), (+y, -y), (+z, -z)
-     * z is only used / set if third_dim = true
+     * z is only used / set if third_dim == true
      */
     std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions{};
 

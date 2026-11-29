@@ -4,10 +4,10 @@
 
 #pragma once
 #include <array>
-#include <cstddef>
 #include <vector>
 
 #include "ParticleContainer.h"
+#include "SimulationParameters.h"
 
 /**
  * This version of the ParticleContainer implements calculating the forces for the particles via the linked-cell
@@ -24,12 +24,14 @@ class LinkedCellContainer : public ParticleContainer {
      * how many cells exist in all 3 spacial dimensions (x,y,z), including one layer of halo cells on each side
      * if we are in 2d the z direction has exactly size = 1
      */
-    std::array<int, 3> cell_counts;
+    std::array<int, 3> cell_counts{};
 
     /**
      * dimensions in (x,y,z) direction of a single cell
      */
-    std::array<double, 3> cell_dimensions;
+    std::array<double, 3> cell_dimensions{};
+
+    std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions;
 
     /**
      * Whether the third spatial dimension is enabled
@@ -50,6 +52,11 @@ class LinkedCellContainer : public ParticleContainer {
      * Indices (in cells) of all halo cells
      */
     std::vector<size_t> halo_cells;
+
+    /**
+     * Indices (in cells) of all reflecting cells
+     */
+    std::vector<bool> reflecting_cells;
 
     /**
      * Flat index offsets to the forward half of the neighbouring cells (set depending on third_dim).
@@ -77,10 +84,12 @@ class LinkedCellContainer : public ParticleContainer {
      */
     inline std::array<int, 3> indexToCellPosition(size_t index) const {
         std::array<int, 3> cell_position{};
-        cell_position[0] = index % cell_counts[0] - 1;
-        cell_position[1] = (index / cell_counts[0]) % cell_counts[1] - 1;
+        int index_int = static_cast<int>(index);
+
+        cell_position[0] = index_int % cell_counts[0] - 1;
+        cell_position[1] = (index_int / cell_counts[0]) % cell_counts[1] - 1;
         if (third_dim) {
-            cell_position[2] = index / (cell_counts[0] * cell_counts[1]) - 1;
+            cell_position[2] = index_int / (cell_counts[0] * cell_counts[1]) - 1;
         } else {
             cell_position[2] = 0;
         }
@@ -100,6 +109,26 @@ class LinkedCellContainer : public ParticleContainer {
             }
         }
         return false;
+    }
+
+    /**
+     * Based on the index of a halo cell in the cells vector return the faces it is a part of
+     * @param index index of the cell
+     * @return a vector with flags set on each face the cell is part of
+     */
+    inline std::vector<std::array<size_t, 2>> cellFaces(size_t index) const {
+        auto cell_position = indexToCellPosition(index);
+        std::vector<std::array<size_t, 2>> faces;
+
+        for (size_t i = 0; i < cell_position.size(); ++i) {
+            if (cell_position[i] == -1) {
+                faces.push_back({i, 1});
+            } else if (cell_position[i] == cell_counts[i] - 2) {
+                faces.push_back({i, 0});
+            }
+        }
+
+        return faces;
     }
 
     /**
@@ -129,10 +158,12 @@ class LinkedCellContainer : public ParticleContainer {
      * Constructor for the LinkedCellContainer
      * @param domain_anchor coordinates of the start of the simulation domain
      * @param domain_dimensions dimensions of the simulation domain
+     * @param boundary_conditions conditions for the simulation boundaries
      * @param third_dim set if the third dimension is enabled in the simulation
      * @param r_cutoff cut off radius of the pairwise force and minimum size of linked cells
      */
-    LinkedCellContainer(std::array<double, 3> domain_anchor, std::array<double, 3> domain_dimensions, bool third_dim,
+    LinkedCellContainer(const std::array<double, 3> &domain_anchor, const std::array<double, 3> &domain_dimensions,
+                        std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions, bool third_dim,
                         double r_cutoff);
 
     /**
