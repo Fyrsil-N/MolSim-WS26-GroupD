@@ -5,8 +5,8 @@ simulation:
   basename: "Simulation_Output" # optional (default = MD_output)
   3d: true
   domain:
-    anchor_point: [ -40, -80, -120 ]
-    dimensions: [ 60, 150, 250 ]
+    anchor_point: [ -50, -100, -150 ]
+    dimensions: [ 100, 200, 300 ]
     boundaries:
       # +x, -x
       x: [ reflecting, reflecting ]

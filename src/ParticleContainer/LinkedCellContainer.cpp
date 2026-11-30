@@ -11,7 +11,7 @@
 
 LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anchor,
                                          const std::array<double, 3> &domain_dimensions,
-                                         const std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions,
+                                         const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions,
                                          const bool third_dim, const double r_cutoff)
     : domain_anchor(domain_anchor), boundary_conditions(boundary_conditions), third_dim(third_dim) {
     for (size_t i = 0; i < domain_dimensions.size(); ++i) {
@@ -42,8 +42,10 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
         if (isHaloCell(cell_index)) {
             halo_cells.push_back(cell_index);
 
-            auto faces = cellFaces(cell_count);
-
+            if (auto faces = cellFaces(cell_count);
+                faces.size() == 1 && boundary_conditions[faces[0][0]][faces[0][1]] == REFLECTING) {
+                reflecting_cells[cell_index] = true;
+            }
         } else {
             inner_cells.push_back(cell_index);
         }
@@ -105,10 +107,24 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
 
     // @TODO handle other boundary conditions by iterating over halo cells (and deleting all particles for outflow)
     // delete all particles in halo cells
+    std::vector<size_t> to_delete{};
     for (const size_t cell : halo_cells) {
-        for (const size_t i : cells[cell]) {
-            erase(static_cast<long>(i));
+        for (const size_t part : cells[cell]) {
+            size_t i;
+            for (i = 0; i < to_delete.size(); ++i) {
+                if (to_delete[i] < part) {
+                    to_delete.insert(to_delete.begin() + static_cast<long>(i), part);
+                    break;
+                }
+            }
+            if (i == to_delete.size()) {
+                to_delete.push_back(part);
+            }
         }
+    }
+
+    for (const size_t part : to_delete) {
+        erase(static_cast<long>(part));
     }
 }
 

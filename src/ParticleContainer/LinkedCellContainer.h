@@ -31,6 +31,10 @@ class LinkedCellContainer : public ParticleContainer {
      */
     std::array<double, 3> cell_dimensions{};
 
+    /**
+     * Boundary condition for each spatial boundary (+x, -x), (+y, -y), (+z, -z)
+     * z is only used / set if third_dim == true
+     */
     std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions;
 
     /**
@@ -163,7 +167,7 @@ class LinkedCellContainer : public ParticleContainer {
      * @param r_cutoff cut off radius of the pairwise force and minimum size of linked cells
      */
     LinkedCellContainer(const std::array<double, 3> &domain_anchor, const std::array<double, 3> &domain_dimensions,
-                        std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions, bool third_dim,
+                        const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions, bool third_dim,
                         double r_cutoff);
 
     /**
