@@ -29,12 +29,6 @@ void printHelp(const char *program_name) {
 #else
               << "  -v, --vtk                      output simulation files using vtk (unavailable in this build)\n"
 #endif
-#ifdef ENABLE_OPENMP
-              << "  -s, --serial                   calculate the forces serially (currently does nothing, forces are "
-                 "always calculated serially)\n"
-#else
-              << "  -s, --serial                   calculate the forces serially (useless in this build)\n"
-#endif
               << "  -b, --benchmark                run a benchmark (disables all output and logs)\n"
               << "  -h, --help                     print this help and exit\n";
 }
@@ -68,7 +62,6 @@ std::optional<SimulationParameters> parseArguments(int argc, char *argv[]) {
         {"log-level", required_argument, nullptr, 'l'},
         {"output-dir", required_argument, nullptr, 'o'},
         {"vtk", no_argument, nullptr, 'v'},
-        {"serial", no_argument, nullptr, 's'},
         {"benchmark", no_argument, nullptr, 'b'},
         {"help", no_argument, nullptr, 'h'},
         {nullptr, 0, nullptr, 0},
@@ -77,7 +70,7 @@ std::optional<SimulationParameters> parseArguments(int argc, char *argv[]) {
     opterr = 0;
 
     int opt = 0;
-    while ((opt = getopt_long(argc, argv, ":l:o:vsbh", std::data(long_options), nullptr)) != -1) {
+    while ((opt = getopt_long(argc, argv, ":l:o:vbh", std::data(long_options), nullptr)) != -1) {
         switch (opt) {
             case 'l': {
                 const auto value = parseLogLevel(optarg);
@@ -102,12 +95,6 @@ std::optional<SimulationParameters> parseArguments(int argc, char *argv[]) {
                 return fail(
                     "unsupported flag -v set. VTK is not available to the program (reconfigure with "
                     "-DENABLE_VTK_OUTPUT=ON to enable)");
-#endif
-                break;
-            }
-            case 's': {
-#ifdef ENABLE_OPENMP
-                params.omp_enabled = false;
 #endif
                 break;
             }

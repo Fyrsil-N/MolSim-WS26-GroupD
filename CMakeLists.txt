@@ -78,6 +78,6 @@ endif ()
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 
 include(vtk)
-include(openmp)
+# OpenMP is currently unused and so we dont include the module for it here anymore
 include(clang-format)
 include(doxygen)

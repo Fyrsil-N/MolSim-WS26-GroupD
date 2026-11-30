@@ -19,9 +19,6 @@ instantiation are separated and the testing framework can make direct use of all
     * We pass through the iterators of the vector for use in range-based for loops.
     * The `forEachPair` method can be used to apply a function to every unique pair of particles exactly once. This is
       where the forces on particles get applied.
-    * `forEachPair` supports both normal serial and also parallel execution (if `OpenMP` is installed and configured).
-      **Note:** parallel execution currently does nothing, the force calculation is always serial (it will be added
-      again for the new particle containers).
     * The `reserve` method can be used to reserve space for large amounts of particles to reduce relocations of the
       vector.
 * `Particle` stores the state of a particle together with getters and setters. It implements a `noexcept` move
@@ -98,8 +95,6 @@ Configuration flags for different builds (passed to cmake):
 * `-DCMAKE_BUILD_TYPE=Debug` for a debug build (default: `Release`)
 * `-DENABLE_VTK_OUTPUT=OFF` to build without VTK output. Required on machines without VTK installed, otherwise the
   configuration fails. (default: `ON`)
-* `-DENABLE_OPENMP=OFF` to build without OpenMP for parallelization. Required on machines without OpenMp installed,
-  otherwise the configuration fails. (default: `ON`)
 * `-DBUILD_DOC_DOXYGEN=OFF` to disable the doc_doxygen target. (default: `ON`)
 * `-DUSE_GOOGLETEST=OFF` for google test to not be built. Speeds up compilation. (default: `ON`)
 
@@ -158,7 +153,6 @@ Run the final executable inside `build/`.
 
 ```bash
 ./MolSim ../input/Assignment3_Input2.yml -v
-./MolSim ../input/Assignment3_Input2.yml -v -s # is calculated serially
 ./MolSim ../input/Assignment3_Input2.yml -o ../output/sheet3 # writes to ../output/sheet3/out_<i>
 ```
 
@@ -171,7 +165,6 @@ Options:
   -l, --log-level <level>        trace|debug|info|warn|err|critical|off (default: info)
   -o, --output-dir <dir>         directory for the output files (default: ../output)
   -v, --vtk                      output simulation files using vtk (default: xyz)
-  -s, --serial                   calculate the forces serially (currently does nothing, forces are always calculated serially)
   -b, --benchmark                run a benchmark (disables all output and logs)
   -h, --help                     print this help and exit
 ```
@@ -211,9 +204,8 @@ this also means using the `-l`, `-v` and `-o` flags in combination has **no** ef
 
 Benchmarks should only be run on a release build.
 
-During a benchmark run the simulation will be executed normally on the input file (parallel or serial depending on the
-`-s` flag; currently always serial, so the reported thread count is only correct with `-s`). In the end a summary over
-total runtime, cpu runtime, iterations and other statistics will be printed to
+During a benchmark run the simulation will be executed normally on the input file (currently always serially, on one
+thread). In the end a summary over total runtime, cpu runtime, iterations and other statistics will be printed to
 `std::cout`.
 
 ```bash

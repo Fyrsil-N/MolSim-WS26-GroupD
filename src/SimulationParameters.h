@@ -58,12 +58,9 @@ struct SimulationParameters {
 
     /**
      * OpenMP activation flag (parallel execution if true)
+     * Currently always false as we have removed the parallel implementation for now
      */
-#ifdef ENABLE_OPENMP
-    bool omp_enabled = true;
-#else
     bool omp_enabled = false;
-#endif
 
     /**
      * Flag to activate a benchmark run (time the simulation using the PerformanceWriter)
