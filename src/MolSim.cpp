@@ -85,8 +85,9 @@ int main(int argc, char *argv[]) {
         // read in the particles into the container
         std::unique_ptr<ParticleContainer> container;
         if (params->r_cutoff > 0) {
-            container = std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions, params->boundary_conditions,
-                                                              params->third_dim, params->r_cutoff);
+            container =
+                std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions,
+                                                      params->boundary_conditions, params->third_dim, params->r_cutoff);
             spdlog::info(
                 "Using the faster linked cell algorithm. To change set the cutoff radius to a negative value.");
         } else {

@@ -12,8 +12,7 @@
 LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anchor,
                                          const std::array<double, 3> &domain_dimensions,
                                          const std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions,
-                                         const bool third_dim,
-                                         const double r_cutoff)
+                                         const bool third_dim, const double r_cutoff)
     : domain_anchor(domain_anchor), boundary_conditions(boundary_conditions), third_dim(third_dim) {
     for (size_t i = 0; i < domain_dimensions.size(); ++i) {
         const int inner_count = std::max(static_cast<int>(domain_dimensions[i] / r_cutoff), 1);
@@ -27,7 +26,6 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
         cell_counts[2] = 1;
         cell_dimensions[2] = r_cutoff;
     }
-
 
     const int cell_count = cell_counts[0] * cell_counts[1] * cell_counts[2];
     // create one empty particle index vector per cell (including the halo cells)
@@ -45,7 +43,6 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
             halo_cells.push_back(cell_index);
 
             auto faces = cellFaces(cell_count);
-
 
         } else {
             inner_cells.push_back(cell_index);
