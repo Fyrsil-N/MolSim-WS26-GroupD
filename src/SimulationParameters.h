@@ -100,7 +100,7 @@ struct SimulationParameters {
     std::array<double, 3> domain_dimensions = {180, 90, 6};
 
     /**
-     * Boundary condition for each spatial boundary (+x, -x), (+y, -y), (+z, -z)
+     * Boundary condition for each face as [axis][side]: side 0 = lower face (smaller coordinate), 1 = upper face
      * z is only used / set if third_dim == true
      */
     std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions{};

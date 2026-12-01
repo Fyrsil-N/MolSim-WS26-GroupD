@@ -32,7 +32,7 @@ class LinkedCellContainer : public ParticleContainer {
     std::array<double, 3> cell_dimensions{};
 
     /**
-     * Boundary condition for each spatial boundary (+x, -x), (+y, -y), (+z, -z)
+     * Boundary condition for each face as [axis][side]: side 0 = lower face (smaller coordinate), 1 = upper face.
      * z is only used / set if third_dim == true
      */
     std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions;
@@ -53,9 +53,20 @@ class LinkedCellContainer : public ParticleContainer {
     std::vector<size_t> inner_cells;
 
     /**
-     * Indices (in cells) of all halo cells
+     * Indices (in cells) of halo cells of each face as [axis][side]: side 0 = lower face, 1 = upper face.
+     * Careful edge / corner cells are part of multiple faces and halos here.
+     * Empty for z in 2D.
+     * This is what supports efficient iteration over the halo cells.
      */
-    std::vector<size_t> halo_cells;
+    std::array<std::array<std::vector<size_t>, 2>, 3> halo_cells;
+
+    /**
+     * Indices (in cells) of the boundary cells of each face as [axis][side]: side 0 = lower face, 1 = upper face.
+     * Careful edge / corner cells are part of multiple faces and boundaries here.
+     * Empty for z in 2D.
+     * This is what supports efficient iteration over the boundary cells.
+     */
+    std::array<std::array<std::vector<size_t>, 2>, 3> boundary_cells;
 
     /**
      * Indices (in cells) of all reflecting cells
@@ -157,6 +168,21 @@ class LinkedCellContainer : public ParticleContainer {
     void applyForcesBetweenCells(const std::vector<size_t> &cell_1, const std::vector<size_t> &cell_2,
                                  const forces::PairwiseForce &force);
 
+    /**
+     * Apply the Outflow Boundary condition. So delete all particles in the halo cells of the boundary.
+     * @param axis axis for the boundary to be applied along 0 = x, 1 = y, 2 = z
+     * @param direction 0 for the lower face (smaller coordinate), 1 for the upper face
+     * @param to_delete vector collecting all particles to be deleted globally for one boundary condition application
+     */
+    void applyOutflow(size_t axis, size_t direction, std::vector<size_t> &to_delete);
+
+    /**
+     * Apply the Reflective Boundary condition. So repell every particle getting to close to the domain boundary.
+     * @param axis axis for the boundary to be applied along 0 = x, 1 = y, 2 = z
+     * @param direction 0 for the lower face (smaller coordinate), 1 for the upper face
+     */
+    void applyReflection(size_t axis, size_t direction);
+
    public:
     /**
      * Constructor for the LinkedCellContainer
@@ -177,4 +203,12 @@ class LinkedCellContainer : public ParticleContainer {
      * @param force PairwiseForce that acts between all pairs of unique particles
      */
     void updateForce(const forces::PairwiseForce &force) override;
+
+    /**
+     * Apply the boundary conditions to all the faces of the domain as specified by the boundary conditions given during
+     * initialization.
+     * Currently supported: OUTFLOW which deletes all particles in the halo cells of that face
+     *                      REFLECTING which applies a force so particles dont cross that face
+     */
+    void applyBoundaryConditions();
 };

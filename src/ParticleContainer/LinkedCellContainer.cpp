@@ -33,21 +33,42 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
 
     reflecting_cells.resize(cell_count);
 
-    // collect the inner cells and halo cells separately to make calculations easier later on (removes some nested
-    // loops)
-    // @TODO later on we probably need to collect halo and boundary cells per boundary not just in general
+    // collect the inner cells and halo cells and boundary cells separately to make calculations easier later on
+    // (removes some nested loops)
+    // a cell is a halo cell if any of its dimensions has -1 or cell_counts - 2
+    // a cell is a boundary cell if any of its dimensions has 0 or cell_counts - 3
+    // In 2D we dont collect any halo or boundary for the z axis
+    const size_t dims = third_dim ? 3 : 2;
+
     for (size_t cell_index = 0; cell_index < cells.size(); ++cell_index) {
         reflecting_cells[cell_index] = false;
+        const std::array<int, 3> position = indexToCellPosition(cell_index);
 
         if (isHaloCell(cell_index)) {
-            halo_cells.push_back(cell_index);
+            for (size_t axis = 0; axis < dims; ++axis) {
+                if (position[axis] == -1) {
+                    halo_cells[axis][0].push_back(cell_index);
+                } else if (position[axis] == cell_counts[axis] - 2) {
+                    halo_cells[axis][1].push_back(cell_index);
+                }
+            }
 
-            if (auto faces = cellFaces(cell_count);
+            if (auto faces = cellFaces(cell_index);
                 faces.size() == 1 && boundary_conditions[faces[0][0]][faces[0][1]] == REFLECTING) {
                 reflecting_cells[cell_index] = true;
             }
         } else {
             inner_cells.push_back(cell_index);
+
+            for (size_t axis = 0; axis < dims; ++axis) {
+                // no else-if: with a single inner layer a cell is on both the lower and the upper boundary
+                if (position[axis] == 0) {
+                    boundary_cells[axis][0].push_back(cell_index);
+                }
+                if (position[axis] == cell_counts[axis] - 3) {
+                    boundary_cells[axis][1].push_back(cell_index);
+                }
+            }
         }
     }
 
@@ -94,6 +115,11 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
     // reset the old force
     resetForces();
 
+    // apply the boundary conditions
+    // outflow deletes all halo cells of that face
+    // reflection applies forces to keep the cells in the domain so this has to happen here after the forces get reset.
+    applyBoundaryConditions();
+
     // sort the particles in their new cells
     sortParticles();
 
@@ -103,28 +129,6 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
         for (const auto offset : forward_stencil) {
             applyForcesBetweenCells(cells[cell], cells[cell + offset], force);
         }
-    }
-
-    // @TODO handle other boundary conditions by iterating over halo cells (and deleting all particles for outflow)
-    // delete all particles in halo cells
-    std::vector<size_t> to_delete{};
-    for (const size_t cell : halo_cells) {
-        for (const size_t part : cells[cell]) {
-            size_t i;
-            for (i = 0; i < to_delete.size(); ++i) {
-                if (to_delete[i] < part) {
-                    to_delete.insert(to_delete.begin() + static_cast<long>(i), part);
-                    break;
-                }
-            }
-            if (i == to_delete.size()) {
-                to_delete.push_back(part);
-            }
-        }
-    }
-
-    for (const size_t part : to_delete) {
-        erase(static_cast<long>(part));
     }
 }
 
@@ -147,4 +151,37 @@ void LinkedCellContainer::applyForcesBetweenCells(const std::vector<size_t> &cel
             data.forces[j] = data.forces[j] - delta_f;
         }
     }
+}
+
+void LinkedCellContainer::applyBoundaryConditions() {
+    // sort the particles in their cells
+    sortParticles();
+
+    std::vector<size_t> to_delete;
+
+    for (size_t axis = 0; axis < boundary_conditions.size(); ++axis) {
+        for (size_t direction = 0; direction < boundary_conditions[axis].size(); ++direction) {
+            if (boundary_conditions[axis][direction] == OUTFLOW) {
+                applyOutflow(axis, direction, to_delete);
+            } else {
+                applyReflection(axis, direction);
+            }
+        }
+    }
+
+    // delete any particles we need to for example from the outflow
+    deleteParticles(to_delete);
+}
+
+void LinkedCellContainer::applyOutflow(size_t axis, size_t direction, std::vector<size_t> &to_delete) {
+    for (const size_t cell : halo_cells[axis][direction]) {
+        for (const size_t part : cells[cell]) {
+            to_delete.push_back(part);
+        }
+    }
+}
+
+void LinkedCellContainer::applyReflection([[maybe_unused]] size_t axis, [[maybe_unused]] size_t direction) {
+    //@TODO
+    return;
 }

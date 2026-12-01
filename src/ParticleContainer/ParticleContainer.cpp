@@ -5,6 +5,8 @@
 #include "ParticleContainer.h"
 
 #include <algorithm>
+#include <functional>
+#include <vector>
 
 void ParticleContainer::reserve(std::size_t n) {
     data.positions.reserve(n);
@@ -30,6 +32,18 @@ void ParticleContainer::erase(long index) {
     data.old_forces.erase(data.old_forces.begin() + index);
     data.masses.erase(data.masses.begin() + index);
     data.types.erase(data.types.begin() + index);
+}
+
+void ParticleContainer::deleteParticles(std::vector<size_t> &to_delete) {
+    // sort in decreasing order so erasing one particle never shifts the indices that are still to be erased
+    std::ranges::sort(to_delete, std::greater{});
+    // make sure there are no duplicates that would cause bugs
+    const auto duplicates = std::ranges::unique(to_delete);
+    to_delete.erase(duplicates.begin(), duplicates.end());
+
+    for (const size_t index : to_delete) {
+        erase(static_cast<long>(index));
+    }
 }
 
 void ParticleContainer::emplaceBack(const std::array<double, 3> &x_arg, const std::array<double, 3> &v_arg,

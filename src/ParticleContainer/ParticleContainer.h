@@ -54,6 +54,18 @@ class ParticleContainer {
      */
     ParticleContainer &operator=(ParticleContainer &&other) noexcept = default;
 
+    /**
+     * Erases a particle
+     * @param index index of the particle to erase
+     */
+    void erase(long index);
+
+    /**
+     * delete a vector of particles at once
+     * @param to_delete vector of the indices of the particles to be deleted
+     */
+    void deleteParticles(std::vector<size_t> &to_delete);
+
    public:
     /** Default Virtual destructor (needed for abstract classes) */
     virtual ~ParticleContainer() = default;
@@ -68,12 +80,6 @@ class ParticleContainer {
      * Attempt to free any unused reserved storage
      */
     void shrinkToFit();
-
-    /**
-     * Erases a particle
-     * @param index index of the particle to erase
-     */
-    void erase(long index);
 
     /**
      * Creates a particle  and inserts it at the end of the Container (mirrors old Particle Constructor)
