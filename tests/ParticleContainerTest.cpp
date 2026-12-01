@@ -9,7 +9,7 @@
 #include <set>
 #include <utility>
 
-#include "ParticleContainer/ConstParticleHandle.h"
+#include "../src/ParticleContainer/utils/ConstParticleHandle.h"
 #include "ParticleContainer/DirectSumContainer.h"
 #include "forces/PairwiseForce.h"
 

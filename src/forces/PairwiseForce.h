@@ -6,7 +6,7 @@
 
 #include <array>
 
-#include "ParticleContainer/ConstParticleHandle.h"
+#include "../ParticleContainer/utils/ConstParticleHandle.h"
 
 //@TODO rework this interface to avoid having the indirection of handles and also to allow inlining
 

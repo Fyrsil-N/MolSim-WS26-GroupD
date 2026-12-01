@@ -8,11 +8,11 @@
 #include <cassert>
 #include <cstddef>
 
-#include "ConstParticleHandle.h"
 #include "ParticleData.h"
-#include "ParticleHandle.h"
-#include "ParticleIterator.h"
 #include "forces/PairwiseForce.h"
+#include "utils/ConstParticleHandle.h"
+#include "utils/ParticleHandle.h"
+#include "utils/ParticleIterator.h"
 
 /**
  * This class implements the basic functionality of storing, reading and modifying arbitrary particles.

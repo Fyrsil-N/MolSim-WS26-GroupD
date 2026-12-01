@@ -3,7 +3,7 @@
 #include <array>
 #include <cstddef>
 
-#include "ParticleData.h"
+#include "../ParticleData.h"
 
 /**
  * This class provides efficient particle wise getters to the ParticleData.

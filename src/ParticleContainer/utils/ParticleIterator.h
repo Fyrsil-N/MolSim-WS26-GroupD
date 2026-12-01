@@ -2,8 +2,8 @@
 
 #include <cstddef>
 
+#include "../ParticleData.h"
 #include "ConstParticleHandle.h"
-#include "ParticleData.h"
 #include "ParticleHandle.h"
 
 /**
