@@ -10,9 +10,9 @@
 #include <utility>
 #include <vector>
 
-#include "../src/ParticleContainer/utils/ConstParticleHandle.h"
 #include "ParticleContainer/DirectSumContainer.h"
 #include "ParticleContainer/ParticleContainer.h"
+#include "ParticleContainer/utils/ConstParticleHandle.h"
 #include "Simulator.h"
 
 namespace {

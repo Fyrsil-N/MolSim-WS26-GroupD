@@ -3,8 +3,8 @@
 #include <array>
 #include <cstddef>
 
-#include "../ParticleData.h"
 #include "ConstParticleHandle.h"
+#include "ParticleContainer/ParticleData.h"
 #include "utils/ArrayUtils.h"
 
 /**

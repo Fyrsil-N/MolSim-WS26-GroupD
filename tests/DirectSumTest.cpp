@@ -9,8 +9,8 @@
 #include <set>
 #include <utility>
 
-#include "../src/ParticleContainer/utils/ConstParticleHandle.h"
 #include "ParticleContainer/DirectSumContainer.h"
+#include "ParticleContainer/utils/ConstParticleHandle.h"
 #include "forces/PairwiseForce.h"
 
 namespace {
@@ -20,11 +20,11 @@ class InspectableContainer : public DirectSumContainer {
     const void *positionsAddress() const { return data.positions.data(); }
 };
 
-class ParticleContainerTest : public ::testing::Test {
+class DirectSumTest : public ::testing::Test {
    protected:
     InspectableContainer container;
 
-    ParticleContainerTest() {
+    DirectSumTest() {
         // fill the container with 10 particles indexed using their type
         for (int i = 0; i < 10; i++) {
             container.emplaceBack({0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i);
@@ -63,7 +63,7 @@ class UniquePairsForce : public forces::PairwiseForce {
 }  // namespace
 
 // Test Constructing a ParticleContainer and filling it with emplace back.
-TEST_F(ParticleContainerTest, constructor) {
+TEST_F(DirectSumTest, constructor) {
     ASSERT_EQ(container.size(), 10);
 
     for (std::size_t i = 0; i < 10; i++) {
@@ -73,7 +73,7 @@ TEST_F(ParticleContainerTest, constructor) {
 
 // Test that filling a particle container after specifying the required size with reserve does not need to copy or
 // relocate anything.
-TEST_F(ParticleContainerTest, reserve) {
+TEST_F(DirectSumTest, reserve) {
     ASSERT_EQ(container.size(), 10);
 
     // reserve space for 10 additional particles
@@ -97,7 +97,7 @@ TEST_F(ParticleContainerTest, reserve) {
 }
 
 // Test that DirectSumContainer::updateForce actually goes over each unique pair exactly once
-TEST_F(ParticleContainerTest, updateForce) {
+TEST_F(DirectSumTest, updateForce) {
     CallCountingForce force;
 
     // compute the number of unique pairs
@@ -110,7 +110,7 @@ TEST_F(ParticleContainerTest, updateForce) {
 }
 
 // Test that updateForce correctly adds the force to one and subtracts it from the other particle (newton's third law)
-TEST(ParticleContainerForceTest, updateForceAccumulatesForces) {
+TEST(DirectSumForceTest, updateForceAccumulatesForces) {
     const UniquePairsForce pair_force;
 
     // pair (0, 1) -> 2, pair (0, 2) -> 3, pair (1, 2) -> 6

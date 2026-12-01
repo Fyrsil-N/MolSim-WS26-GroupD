@@ -7,8 +7,8 @@
 
 #pragma once
 
-#include "../../ParticleContainer/ParticleContainer.h"
 #include "OutputWriter.h"
+#include "ParticleContainer/ParticleContainer.h"
 
 namespace io {
 

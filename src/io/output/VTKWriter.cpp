@@ -17,7 +17,7 @@
 #include <iomanip>
 #include <sstream>
 
-#include "../../ParticleContainer/ParticleContainer.h"
+#include "ParticleContainer/ParticleContainer.h"
 
 namespace io {
 
