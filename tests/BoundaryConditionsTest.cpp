@@ -10,6 +10,7 @@
 
 #include "SimulationParameters.h"
 #include "TestHelpers.h"
+#include "forces/LennardJones.h"
 
 using testHelpers::CallCountingForce;
 using testHelpers::InspectableLinkedCellsContainer;
@@ -45,7 +46,7 @@ TEST(OutflowTest, deletionOfParticlesInHalo) {
     }
     ASSERT_EQ(particles_inside.size(), 6 * 6 * 6);
 
-    container.applyBoundaryConditions();
+    container.applyBoundaryConditions(*std::make_unique<forces::LennardJones>(1, 5, 3));
 
     std::set<int> particles_remaining;
     for (std::size_t i = 0; i < container.size(); ++i) {

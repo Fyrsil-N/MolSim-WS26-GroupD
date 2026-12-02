@@ -31,17 +31,14 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
     // create one empty particle index vector per cell (including the halo cells)
     cells.resize(cell_count);
 
-    reflecting_cells.resize(cell_count);
-
     // collect the inner cells and halo cells and boundary cells separately to make calculations easier later on
     // (removes some nested loops)
     // a cell is a halo cell if any of its dimensions has -1 or cell_counts - 2
     // a cell is a boundary cell if any of its dimensions has 0 or cell_counts - 3
-    // In 2D we dont collect any halo or boundary for the z axis
+    // In 2D we don't collect any halo or boundary for the z axis
     const size_t dims = third_dim ? 3 : 2;
 
     for (size_t cell_index = 0; cell_index < cells.size(); ++cell_index) {
-        reflecting_cells[cell_index] = false;
         const std::array<int, 3> position = indexToCellPosition(cell_index);
 
         if (isHaloCell(cell_index)) {
@@ -51,11 +48,6 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
                 } else if (position[axis] == cell_counts[axis] - 2) {
                     halo_cells[axis][1].push_back(cell_index);
                 }
-            }
-
-            if (auto faces = cellFaces(cell_index);
-                faces.size() == 1 && boundary_conditions[faces[0][0]][faces[0][1]] == REFLECTING) {
-                reflecting_cells[cell_index] = true;
             }
         } else {
             inner_cells.push_back(cell_index);
@@ -118,7 +110,7 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
     // apply the boundary conditions
     // outflow deletes all halo cells of that face
     // reflection applies forces to keep the cells in the domain so this has to happen here after the forces get reset.
-    applyBoundaryConditions();
+    applyBoundaryConditions(force);
 
     // sort the particles in their new cells
     sortParticles();
@@ -153,18 +145,18 @@ void LinkedCellContainer::applyForcesBetweenCells(const std::vector<size_t> &cel
     }
 }
 
-void LinkedCellContainer::applyBoundaryConditions() {
+void LinkedCellContainer::applyBoundaryConditions(const forces::PairwiseForce &force) {
     // sort the particles in their cells
     sortParticles();
 
     std::vector<size_t> to_delete;
 
-    for (size_t axis = 0; axis < boundary_conditions.size(); ++axis) {
-        for (size_t direction = 0; direction < boundary_conditions[axis].size(); ++direction) {
+    for (size_t axis = 0; axis < 3; ++axis) {
+        for (size_t direction = 0; direction < 2; ++direction) {
             if (boundary_conditions[axis][direction] == OUTFLOW) {
                 applyOutflow(axis, direction, to_delete);
             } else {
-                applyReflection(axis, direction);
+                applyReflection(axis, direction, to_delete, force);
             }
         }
     }
@@ -181,7 +173,45 @@ void LinkedCellContainer::applyOutflow(size_t axis, size_t direction, std::vecto
     }
 }
 
-void LinkedCellContainer::applyReflection([[maybe_unused]] size_t axis, [[maybe_unused]] size_t direction) {
+void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::vector<size_t> &to_delete,
+                                          const forces::PairwiseForce &force) {
     //@TODO
-    return;
+    int dim_i, dim_j;
+    switch (axis) {
+        case 0:
+            dim_i = 1;
+            dim_j = 2;
+            break;
+        case 1:
+            dim_i = 0;
+            dim_j = 2;
+            break;
+        default:
+            dim_i = 0;
+            dim_j = 1;
+            break;
+    }
+
+    std::array<int, 3> cell_pos{};
+    emplaceBack({}, {0, 0, 0}, 1, 0);
+    size_t ghost_index = size() - 1;
+    to_delete.push_back(ghost_index);
+    ParticleHandle ghost = getHandle(ghost_index);
+
+    cell_pos[axis] = direction == 0 ? cell_counts[axis] - 2 : 0;
+    double cell_coord = domain_anchor[axis] + cell_pos[axis] * cell_dimensions[axis];
+
+    for (int i = 0; i < cell_counts[dim_i] - 2; ++i) {
+        cell_pos[dim_i] = i;
+        for (int j = 0; j < cell_counts[dim_j] - 2; ++j) {
+            cell_pos[dim_j] = j;
+            for (const size_t part : cells[cellPositionToIndex(cell_pos)]) {
+                ParticleHandle particle = getHandle(part);
+                std::array<double, 3> ghost_coords = particle.getX();
+                ghost_coords[axis] += 2 * (direction == 0 ? cell_dimensions[axis] - (ghost_coords[axis] - cell_coord) : cell_coord - ghost_coords[axis]);
+                ghost.setX(ghost_coords);
+                data.forces[part] = data.forces[part] + force.calculateForce(static_cast<ConstParticleHandle>(particle), static_cast<ConstParticleHandle>(ghost));
+            }
+        }
+    }
 }

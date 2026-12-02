@@ -6,6 +6,7 @@
 #include <array>
 #include <vector>
 
+#include "DirectSumContainer.h"
 #include "ParticleContainer.h"
 #include "SimulationParameters.h"
 
@@ -67,11 +68,6 @@ class LinkedCellContainer : public ParticleContainer {
      * This is what supports efficient iteration over the boundary cells.
      */
     std::array<std::array<std::vector<size_t>, 2>, 3> boundary_cells;
-
-    /**
-     * Indices (in cells) of all reflecting cells
-     */
-    std::vector<bool> reflecting_cells;
 
     /**
      * Flat index offsets to the forward half of the neighbouring cells (set depending on third_dim).
@@ -180,8 +176,10 @@ class LinkedCellContainer : public ParticleContainer {
      * Apply the Reflective Boundary condition. So repell every particle getting to close to the domain boundary.
      * @param axis axis for the boundary to be applied along 0 = x, 1 = y, 2 = z
      * @param direction 0 for the lower face (smaller coordinate), 1 for the upper face
+     * @param to_delete vector collecting all particles to be deleted globally for one boundary condition application
      */
-    void applyReflection(size_t axis, size_t direction);
+    void applyReflection(size_t axis, size_t direction, std::vector<size_t> &to_delete,
+                         const forces::PairwiseForce &force);
 
    public:
     /**
@@ -210,5 +208,5 @@ class LinkedCellContainer : public ParticleContainer {
      * Currently supported: OUTFLOW which deletes all particles in the halo cells of that face
      *                      REFLECTING which applies a force so particles dont cross that face
      */
-    void applyBoundaryConditions();
+    void applyBoundaryConditions(const forces::PairwiseForce &force);
 };
