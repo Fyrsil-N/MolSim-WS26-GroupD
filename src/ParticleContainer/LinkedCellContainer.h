@@ -14,7 +14,7 @@
  * algorithm in O(n)
  */
 class LinkedCellContainer : public ParticleContainer {
-   private:
+   protected:
     /**
      * The simulation domain starts at these (x, y, z) coordinates.
      */

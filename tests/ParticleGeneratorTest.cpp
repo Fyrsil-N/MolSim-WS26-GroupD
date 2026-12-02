@@ -24,7 +24,7 @@ constexpr double mass = 2.5;
 constexpr int type = 3;
 
 // Create a single particle using the particle creator and check if every value is set correctly
-TEST(ParticleGeneratorTest, generateParticle3DTest) {
+TEST(ParticleGeneratorTest, generateParticle3D) {
     io::ParticleGenerator generator{};
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 
@@ -48,7 +48,7 @@ TEST(ParticleGeneratorTest, generateParticle3DTest) {
 // Generate a cuboid according to a simple test input and check that the created particle container matches the
 // specifications. In particular, we check: every point in the cuboid should have a particle of the correct mass and
 // type. This implicitly checks: anchor point, spacing, particle count and dimensions.
-TEST(ParticleGeneratorTest, generateCuboid3DTest) {
+TEST(ParticleGeneratorTest, generateCuboid3D) {
     io::ParticleGenerator generator{};
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 
@@ -86,7 +86,7 @@ TEST(ParticleGeneratorTest, generateCuboid3DTest) {
 
 // Generate a cuboid in 2d dimensions and make sure that the brownian motion is only applied to x and y not z
 // Also performs the same tests as the generateCuboid3DTest
-TEST(ParticleGeneratorTest, generateCuboid2DTest) {
+TEST(ParticleGeneratorTest, generateCuboid2D) {
     io::ParticleGenerator generator{};
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 
@@ -128,7 +128,7 @@ TEST(ParticleGeneratorTest, generateCuboid2DTest) {
 // a point is within the ellipsoid if x^2/a^2 + y^2/b^2 <= 1 which is what we check.
 // we also check that particles lay on the grid so spacing, and normal things like mass and type and velocity in z being
 // 0.
-TEST(ParticleGeneratorTest, generateEllipsoid2DTest) {
+TEST(ParticleGeneratorTest, generateEllipsoid2D) {
     io::ParticleGenerator generator{};
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 

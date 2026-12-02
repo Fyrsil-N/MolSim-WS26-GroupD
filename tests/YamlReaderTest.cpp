@@ -42,7 +42,7 @@ SimulationParameters makeDummyParams() {
 // Test that yaml reader readInSimulation correctly parses the input of a valid Yaml Config file
 // (YamlReaderFullTest.yml) in particular we test that: all fields are read and the type conversions work as intended
 // using the dummy values make sure that we don't take a default value as correctly set.
-TEST(YamlReaderTest, readInSimulationTest) {
+TEST(YamlReaderTest, readInSimulation) {
     io::YamlReader yaml_reader(full_input_file);
     SimulationParameters params = makeDummyParams();
     params.third_dim = false;  // here we set to the opposite of the input file to catch if it remains default.
@@ -78,7 +78,7 @@ TEST(YamlReaderTest, readInSimulationTest) {
 // Test that the yaml reader sets the right default and doesn't fail when optional values are omitted
 // in particular we test with the absolute minimum of needed parameters (YamlReaderMinimumTest.yml)
 // the dummy params make sure the defaults are really set by the reader and don't just come from the struct
-TEST(YamlReaderTest, readInSimulationOptionalsTest) {
+TEST(YamlReaderTest, readInSimulationOptionals) {
     io::YamlReader reader(minimum_input_file);
     SimulationParameters params = makeDummyParams();
 
@@ -113,7 +113,7 @@ TEST(YamlReaderTest, readInSimulationOptionalsTest) {
 
 // Test that a missing value / field in the simulation and scene section throws the InputError Exception, instead of
 // failing quietly to some default or exiting with some unexpected and probably unhandled error.
-TEST(YamlReaderTest, failOninvalidInputTest) {
+TEST(YamlReaderTest, failOninvalidInput) {
     io::YamlReader reader(invalid_input_file);
     SimulationParameters params = makeDummyParams();
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
