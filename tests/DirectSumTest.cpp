@@ -6,12 +6,13 @@
 
 #include <array>
 #include <cstddef>
-#include <set>
-#include <utility>
 
 #include "ParticleContainer/DirectSumContainer.h"
 #include "ParticleContainer/utils/ConstParticleHandle.h"
+#include "TestHelpers.h"
 #include "forces/PairwiseForce.h"
+
+using testHelpers::CallCountingForce;
 
 namespace {
 // Expose the memory address of the data so that we can check for relocations later on
@@ -29,26 +30,6 @@ class DirectSumTest : public ::testing::Test {
         for (int i = 0; i < 10; i++) {
             container.emplaceBack({0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i);
         }
-    }
-};
-
-// Force that counts its calls and records every pair it is called with replaces the old force lambda
-class CallCountingForce : public forces::PairwiseForce {
-   public:
-    mutable int function_calls = 0;
-    mutable std::set<std::pair<int, int>> pairs;
-
-    std::array<double, 3> calculateForce(const ConstParticleHandle p1, const ConstParticleHandle p2) const override {
-        function_calls++;
-        // make sure we never call on equal particles
-        EXPECT_NE(p1.getType(), p2.getType());
-        // remember each pair we visited (no duplicates)
-        if (p1.getType() < p2.getType()) {
-            pairs.emplace(p1.getType(), p2.getType());
-        } else {
-            pairs.emplace(p2.getType(), p1.getType());
-        }
-        return {0.0, 0.0, 0.0};
     }
 };
 
