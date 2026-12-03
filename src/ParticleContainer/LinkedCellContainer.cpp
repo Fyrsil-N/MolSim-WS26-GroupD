@@ -175,7 +175,6 @@ void LinkedCellContainer::applyOutflow(size_t axis, size_t direction, std::vecto
 
 void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::vector<size_t> &to_delete,
                                           const forces::PairwiseForce &force) {
-    //@TODO
     int dim_i = axis == 0 ? 1 : 0;
     int dim_j = axis == 2 ? 1 : 2;
 
@@ -185,8 +184,9 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
     to_delete.push_back(ghost_index);
     ParticleHandle ghost = getHandle(ghost_index);
 
-    cell_pos[axis] = direction == 0 ? cell_counts[axis] - 3 : 0;
-    double cell_coord = domain_anchor[axis] + cell_pos[axis] * cell_dimensions[axis];
+    cell_pos[axis] = direction == 0 ? 0 : cell_counts[axis] - 3;
+    const double wall_coord =
+        domain_anchor[axis] + (direction == 0 ? 0.0 : (cell_counts[axis] - 2) * cell_dimensions[axis]);
 
     int i_bound = cell_counts[dim_i] - 2;
     int j_bound = third_dim ? cell_counts[dim_j] - 2 : 1;
@@ -198,9 +198,11 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
             for (const size_t part : cells[cellPositionToIndex(cell_pos)]) {
                 ParticleHandle particle = getHandle(part);
                 std::array<double, 3> ghost_coords = particle.getX();
-                ghost_coords[axis] += 2 * (direction == 0 ? cell_dimensions[axis] - (ghost_coords[axis] - cell_coord) : cell_coord - ghost_coords[axis]);
+                // mirror the particle at the wall
+                ghost_coords[axis] = 2 * wall_coord - ghost_coords[axis];
                 ghost.setX(ghost_coords);
-                data.forces[part] = data.forces[part] + force.calculateForce(static_cast<ConstParticleHandle>(particle), static_cast<ConstParticleHandle>(ghost));
+                data.forces[part] = data.forces[part] + force.calculateForce(static_cast<ConstParticleHandle>(particle),
+                                                                             static_cast<ConstParticleHandle>(ghost));
             }
         }
     }

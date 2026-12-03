@@ -8,11 +8,12 @@ simulation:
     anchor_point: [ -50, -100, -150 ]
     dimensions: [ 100, 200, 300 ]
     boundaries:
-      # +x, -x
+      # each axis (x, y, z) has [ lower face, upper face ] which correspond to the smaller and higher numerical values
+      # -x, +x
       x: [ reflecting, reflecting ]
-      # +y, -y
+      # -y, +y (here: particles leave through the bottom, bounce off the top)
       y: [ outflow, reflecting ]
-      # +z, -z
+      # -z, +z
       z: [ outflow, outflow ] # only allowed if 3d = true
   pair_force:
     Lennard-Jones:

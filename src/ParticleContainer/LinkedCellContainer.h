@@ -123,26 +123,6 @@ class LinkedCellContainer : public ParticleContainer {
     }
 
     /**
-     * Based on the index of a halo cell in the cells vector return the faces it is a part of
-     * @param index index of the cell
-     * @return a vector with flags set on each face the cell is part of
-     */
-    inline std::vector<std::array<size_t, 2>> cellFaces(size_t index) const {
-        auto cell_position = indexToCellPosition(index);
-        std::vector<std::array<size_t, 2>> faces;
-
-        for (size_t i = 0; i < cell_position.size(); ++i) {
-            if (cell_position[i] == -1) {
-                faces.push_back({i, 1});
-            } else if (cell_position[i] == cell_counts[i] - 2) {
-                faces.push_back({i, 0});
-            }
-        }
-
-        return faces;
-    }
-
-    /**
      * Iterate over all particles once O(n) and sort them into their respective cells.
      * Particles outside the halo are put into the closest halo cell.
      */

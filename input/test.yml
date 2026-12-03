@@ -8,11 +8,11 @@ simulation:
     anchor_point: [ -4, -4, -4 ]
     dimensions: [ 8, 8, 8 ]
     boundaries:
-      # +x, -x
+      # -x, +x
       x: [ reflecting, reflecting ]
-      # +y, -y
+      # -y, +y
       y: [ reflecting, reflecting ]
-      # +z, -z
+      # -z, +z
       z: [ reflecting, reflecting ] # only allowed if 3d = true
   pair_force:
     Lennard-Jones:

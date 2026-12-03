@@ -106,6 +106,8 @@ The simulation bounds are set by specifying an `anchor_point` and `dimensions` a
 the boundaries on each axis also needs to be specified.
 
 Note that if the simulation is set to run with 2 dimension boundary conditions only need to be set of `x` and `y`.
+A boundary condition can be set per axis, each axis taking a `[lower, upper]` value. These correspond to the boundary
+conditions on the face with the lower and higher coordinate values.
 
 #### Scene:
 
