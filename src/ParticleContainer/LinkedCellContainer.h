@@ -44,6 +44,11 @@ class LinkedCellContainer : public ParticleContainer {
     bool third_dim;
 
     /**
+     * At distances smaller equal this the lennard jones force is repulsive (for reflective boundaries)
+     */
+    double repulsion_distance;
+
+    /**
      * for every cell (inner and halo) we store the indices of the particles belonging to that cell
      */
     std::vector<std::vector<size_t>> cells;
@@ -169,10 +174,11 @@ class LinkedCellContainer : public ParticleContainer {
      * @param boundary_conditions conditions for the simulation boundaries
      * @param third_dim set if the third dimension is enabled in the simulation
      * @param r_cutoff cut off radius of the pairwise force and minimum size of linked cells
+     * @param sigma sigma of the lennard jones potential for calculating at what distance a boundary is repulsive
      */
     LinkedCellContainer(const std::array<double, 3> &domain_anchor, const std::array<double, 3> &domain_dimensions,
                         const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions, bool third_dim,
-                        double r_cutoff);
+                        double r_cutoff, double sigma);
 
     /**
      * Calculate the forces on the particles in the next timestep and move the current force into old_force.

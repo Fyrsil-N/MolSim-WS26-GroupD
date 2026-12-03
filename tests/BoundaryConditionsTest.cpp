@@ -26,7 +26,7 @@ constexpr std::array<std::array<BoundaryCondition, 2>, 3> outflow{
 TEST(OutflowTest, deletionOfParticlesInHalo) {
     // every axis goes from 0 to 6 with a cutoff size 3 so two inner cells
     // the halo then goes from -3 to 0 and from 6 to 9 so one more cell around the domain
-    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, outflow, true, 3.0);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, outflow, true, 3.0, 1.0);
 
     // Building a cuboid from -4 to 9 on every axis lets us test a particles in every possible cell and beyond the halo.
     // We then expect the outflow to cut this down to the 0 to 6 cube again.
@@ -63,7 +63,7 @@ TEST(OutflowTest, deletionOfParticlesInHalo) {
 // the halo as well so if they already have to be empty at that point.
 TEST(OutflowTest, deletionBeforeForceUpdate) {
     // the upper halo only because the forward stencil problem only happens there.
-    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 1}, outflow, false, 3.0);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 1}, outflow, false, 3.0, 1.0);
 
     // one particle in the domain one in the halo
     container.emplaceBack({5.5, 3.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, 0);

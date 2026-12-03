@@ -12,7 +12,7 @@
 LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anchor,
                                          const std::array<double, 3> &domain_dimensions,
                                          const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions,
-                                         const bool third_dim, const double r_cutoff)
+                                         const bool third_dim, const double r_cutoff, const double sigma)
     : domain_anchor(domain_anchor), boundary_conditions(boundary_conditions), third_dim(third_dim) {
     for (size_t i = 0; i < domain_dimensions.size(); ++i) {
         const int inner_count = std::max(static_cast<int>(domain_dimensions[i] / r_cutoff), 1);
@@ -26,6 +26,9 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
         cell_counts[2] = 1;
         cell_dimensions[2] = r_cutoff;
     }
+
+    // 2^(1/6) * sigma
+    repulsion_distance = std::pow(2, 1. / 6.) * sigma;
 
     const int cell_count = cell_counts[0] * cell_counts[1] * cell_counts[2];
     // create one empty particle index vector per cell (including the halo cells)
@@ -175,28 +178,19 @@ void LinkedCellContainer::applyOutflow(size_t axis, size_t direction, std::vecto
 
 void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::vector<size_t> &to_delete,
                                           const forces::PairwiseForce &force) {
-    int dim_i = axis == 0 ? 1 : 0;
-    int dim_j = axis == 2 ? 1 : 2;
-
-    std::array<int, 3> cell_pos{};
     emplaceBack({}, {0, 0, 0}, 1, 0);
     size_t ghost_index = size() - 1;
     to_delete.push_back(ghost_index);
     ParticleHandle ghost = getHandle(ghost_index);
 
-    cell_pos[axis] = direction == 0 ? 0 : cell_counts[axis] - 3;
     const double wall_coord =
         domain_anchor[axis] + (direction == 0 ? 0.0 : (cell_counts[axis] - 2) * cell_dimensions[axis]);
 
-    int i_bound = cell_counts[dim_i] - 2;
-    int j_bound = third_dim ? cell_counts[dim_j] - 2 : 1;
-
-    for (int i = 0; i < i_bound; ++i) {
-        cell_pos[dim_i] = i;
-        for (int j = 0; j < j_bound; ++j) {
-            cell_pos[dim_j] = j;
-            for (const size_t part : cells[cellPositionToIndex(cell_pos)]) {
-                ParticleHandle particle = getHandle(part);
+    for (auto cell_index : boundary_cells[axis][direction]) {
+        for (const size_t part : cells[cell_index]) {
+            ParticleHandle particle = getHandle(part);
+            // check if the particle is so close to the boundary there is repulsion otherwise skip
+            if (2 * std::abs(particle.getX()[axis] - wall_coord) <= repulsion_distance) {
                 std::array<double, 3> ghost_coords = particle.getX();
                 // mirror the particle at the wall
                 ghost_coords[axis] = 2 * wall_coord - ghost_coords[axis];
