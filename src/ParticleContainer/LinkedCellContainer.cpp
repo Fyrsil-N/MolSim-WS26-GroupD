@@ -188,9 +188,12 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
     cell_pos[axis] = direction == 0 ? cell_counts[axis] - 3 : 0;
     double cell_coord = domain_anchor[axis] + cell_pos[axis] * cell_dimensions[axis];
 
-    for (int i = 0; i < cell_counts[dim_i] - 2; ++i) {
+    int i_bound = cell_counts[dim_i] - 2;
+    int j_bound = third_dim ? cell_counts[dim_j] - 2 : 1;
+
+    for (int i = 0; i < i_bound; ++i) {
         cell_pos[dim_i] = i;
-        for (int j = 0; j < cell_counts[dim_j] - 2; ++j) {
+        for (int j = 0; j < j_bound; ++j) {
             cell_pos[dim_j] = j;
             for (const size_t part : cells[cellPositionToIndex(cell_pos)]) {
                 ParticleHandle particle = getHandle(part);
