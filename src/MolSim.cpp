@@ -1,15 +1,20 @@
 #include <spdlog/spdlog.h>
 
+#include <exception>
 #include <filesystem>
+#include <stdexcept>
 
-#include "ParticleContainer.h"
+#include "ParticleContainer/DirectSumContainer.h"
+#include "ParticleContainer/LinkedCellContainer.h"
+#include "ParticleContainer/ParticleContainer.h"
 #include "Simulator.h"
 #include "cli/CommandLineInterface.h"
+#include "forces/Gravity.h"
 #include "forces/LennardJones.h"
 #include "forces/PairwiseForce.h"
-#include "io/input/FileReader.h"
+#include "io/input/InputError.h"
 #include "io/input/InputReader.h"
-#include "io/input/ParticleCreator.h"
+#include "io/input/YamlReader.h"
 #include "io/output/PerformanceWriter.h"
 #include "io/output/ProgressWriter.h"
 #include "io/output/VTKWriter.h"
@@ -17,23 +22,6 @@
 #include "spdlog/sinks/stdout_color_sinks.h"
 
 namespace {
-/**
- * Setup the InputReader matching the file format of the command line arguments.
- * @param params Simulation parameters with the input file and its format
- * @return InputReader for the input file
- */
-std::unique_ptr<io::InputReader> createInputReader(const SimulationParameters &params) {
-    switch (params.file_format) {
-        case FileFormat::raw:
-            return std::make_unique<io::FileReader>(params.input_file);
-        case FileFormat::generator:
-            return std::make_unique<io::ParticleCreator>(params.input_file);
-    }
-    // should not be reachable due to command line sanitization
-    spdlog::critical("unknown input file format");
-    std::exit(EXIT_FAILURE);
-}
-
 /**
  * Setup the OutputWriters matching the command line arguments.
  * @param params Simulation parameters which dictate which writers are used in the run
@@ -50,28 +38,23 @@ std::vector<std::unique_ptr<io::OutputWriter>> setupOutputWriters(const Simulati
 
     output_writers.push_back(std::make_unique<io::ProgressWriter>(static_cast<int>(params.t_end / params.delta_t)));
 
-    if (!std::filesystem::exists("../output")) {
-        std::filesystem::create_directory("../output");
-    }
+    std::filesystem::create_directories(params.output_dir);
 
-    std::filesystem::path out_dir("../output/out_0");
+    std::filesystem::path out_dir = params.output_dir / ("out_0");
     for (int i = 0; std::filesystem::exists(out_dir); ++i) {
-        out_dir = std::filesystem::path("../output/out_" + std::to_string(i));
+        out_dir = params.output_dir / ("out_" + std::to_string(i));
     }
-
     std::filesystem::create_directory(out_dir);
-    spdlog::info("Outputting to {}.", out_dir.string());
+    spdlog::info("Outputting to {}.", std::filesystem::absolute(out_dir).string());
 
+    const std::string out_name = (out_dir / params.output_file_basename).string();
     if (params.vtk_output) {
 #ifdef ENABLE_VTK_OUTPUT
-        std::string out_name(out_dir.string() + "/MD_vtk");
         output_writers.push_back(std::make_unique<io::VTKWriter>(params.output_interval, out_name));
-#else  // safe guard, should never be reached (cli::parseArguments already rejects -v)
-        spdlog::error("invalid flag -v set: VTK output is not available in this build");
-        std::exit(EXIT_FAILURE);
+#else  // safeguard, should never be reached (cli::parseArguments already rejects -v)
+        throw std::logic_error("invalid flag -v set: VTK output is not available in this build");
 #endif
     } else {
-        std::string out_name(out_dir.string() + "/MD_XYZ");
         output_writers.push_back(std::make_unique<io::XYZWriter>(params.output_interval, out_name));
     }
 
@@ -91,31 +74,64 @@ int main(int argc, char *argv[]) {
     // set the log level
     spdlog::set_level(params->log_level);
 
-    // create the particle container and fill it
-    ParticleContainer particles{};
+    // Gracefully handle any exceptions -> just log the error and exit
+    try {
+        std::unique_ptr<io::InputReader> input_reader = std::make_unique<io::YamlReader>(params->input_file);
 
-    // read in the particles with the reader matching the input file format
-    const auto input_reader = createInputReader(params.value());
-    input_reader->readInParticles(particles);
+        // read in the simulation params with the yaml reader
+        input_reader->readInSimulation(params.value());
 
-    // set up the output methods
-    std::vector<std::unique_ptr<io::OutputWriter>> output_writers = setupOutputWriters(params.value());
+        // set up the particle container. if a cutoff radius is set we use the direct sum otherwise the linked cells.
+        // read in the particles into the container
+        std::unique_ptr<ParticleContainer> container;
+        if (params->r_cutoff > 0) {
+            container = std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions,
+                                                              params->boundary_conditions, params->third_dim,
+                                                              params->r_cutoff, params->sigma, params->gravity_field);
+            spdlog::info(
+                "Using the faster linked cell algorithm. To change set the cutoff radius to a negative value.");
+        } else {
+            container = std::make_unique<DirectSumContainer>();
+            spdlog::info("Using the faster linked cell algorithm since no valid cutoff radius has been set.");
+        }
 
-    // instantiate (and combine if necessary) the forces to be used in the simulation
-    std::unique_ptr<forces::PairwiseForce> force = std::make_unique<forces::LennardJones>();
+        input_reader->readInParticles(*container, params->third_dim);
 
-    // disable in-simulation logging for benchmarks
-    if (params->benchmark_run) {
-        spdlog::warn("Running benchmark and disabling all following logs...");
-        spdlog::set_level(spdlog::level::off);
+        // set up the output methods
+        std::vector<std::unique_ptr<io::OutputWriter>> output_writers = setupOutputWriters(params.value());
+
+        // instantiate (and combine if necessary) the forces to be used in the simulation
+        std::unique_ptr<forces::PairwiseForce> force;
+        switch (params->pair_force) {
+            case LENNARD_JONES:
+                force = std::make_unique<forces::LennardJones>(params->sigma, params->epsilon, params->r_cutoff);
+                break;
+            case GRAVITY:
+                force = std::make_unique<forces::Gravity>();
+                break;
+            default:
+                throw std::logic_error("Unknown force type");
+        }
+
+        // disable in-simulation logging for benchmarks
+        if (params->benchmark_run) {
+            spdlog::warn("Running benchmark and disabling all following logs...");
+            spdlog::set_level(spdlog::level::off);
+        }
+
+        // instantiate and start the Simulator
+        Simulator simulator{*container,    std::move(force),    params->delta_t,
+                            params->t_end, params->omp_enabled, std::move(output_writers)};
+        spdlog::info("Hello from MolSim for PSE! Simulating for {0:d} iterations...",
+                     static_cast<int>(params->t_end / params->delta_t));
+        simulator.runSimulation();
+        spdlog::info("Simulation complete. Terminating...");
+    } catch (const io::InputError &e) {
+        spdlog::error("{}", e.what());
+        return EXIT_FAILURE;
+    } catch (const std::exception &e) {
+        spdlog::critical("unexpected error: {}", e.what());
+        return EXIT_FAILURE;
     }
-
-    // instantiate and start the Simulator
-    Simulator simulator{particles,     std::move(force),    params->delta_t,
-                        params->t_end, params->omp_enabled, std::move(output_writers)};
-    spdlog::info("Hello from MolSim for PSE! Simulating for {0:d} iterations...\n",
-                 static_cast<int>(params->t_end / params->delta_t));
-    simulator.runSimulation();
-    spdlog::info("Simulation complete. Terminating...");
     return EXIT_SUCCESS;
 }

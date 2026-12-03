@@ -3,7 +3,9 @@
 //
 
 #pragma once
-#include "ParticleContainer.h"
+
+#include "ParticleContainer/ParticleContainer.h"
+#include "SimulationParameters.h"
 
 namespace io {
 /**
@@ -14,9 +16,18 @@ class InputReader {
     virtual ~InputReader() = default;
 
     /**
-     * Read in initial particle data from some source, create particles from it and store them into the given Container.
-     * @param particles ParticleContainer to store all the newly generated particles
+     * Read in global simulation settings like domain size, output interval, start and end time
+     * @param params SimulationParameters to fill out
+     * @throws io::InputError
      */
-    virtual void readInParticles(ParticleContainer &particles) = 0;
+    virtual void readInSimulation(SimulationParameters &params) = 0;
+
+    /**
+     * Read in initial particle data from the input file of the class and store the new particles in the container.
+     * @param particles ParticleContainer to store all the newly generated particles
+     * @param third_dim Whether the third spatial dimension is enabled
+     * @throws io::InputError
+     */
+    virtual void readInParticles(ParticleContainer &particles, bool third_dim) = 0;
 };
 }  // namespace io

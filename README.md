@@ -8,22 +8,25 @@ Group D (Tjorben Huber, Luka Maric, Florian Mathis).
 The project is split into a library `MolSimCore` and an actual executable `MolSim`. This way functionality and
 instantiation are separated and the testing framework can make direct use of all code as well.
 
-### Simulation core: `Simulator`, `ParticleContainer`, `Particle`
+### Simulation core: `Simulator`, `ParticleContainer`
 
 * `Simulator` owns all parts of the program related to physical updates and the main simulation loop.
     * The main simulation loop follows the Störmer–Verlet order (x → F → v).
     * The specific force used for the update can be passed in via an interface (see `forces` namespace).
-    * To make the pairwise force calculation more efficient, we make use of Newton's third law and update the forces of
-      both particles at the same time with opposite signs. This halves the number of force calculations.
-* `ParticleContainer` is based on a `std::vector`, as it provides an extendable but still cache-friendly data structure.
-    * We pass through the iterators of the vector for use in range-based for loops.
-    * The `forEachPair` method can be used to apply a function to every unique pair of particles exactly once. This is
-      where the forces on particles get applied.
-    * `forEachPair` supports both normal serial and also parallel execution (if `OpenMP` is installed and configured).
-    * The `reserve` method can be used to reserve space for large amounts of particles to reduce relocations of the
-      vector.
-* `Particle` stores the state of a particle together with getters and setters. It implements a `noexcept` move
-  constructor to avoid expensive copy operations. The simulation currently runs without ever copying a particle.
+* `ParticleContainer` is a Struct Of Arrays data-structure to allow for vectorized and cache friendly operations.
+    * The particle class was fully eliminated to get rid of an expensive indirection in hot loop
+    * `ParticleContainer` now wraps the `ParticleData` struct which stores all particle attributes directly in vectors
+    * `ParticleContainer` still provides easy for-range style loop over a `ParticleHandle` and an Iterator
+    * The `ParticleHandle` doesn't store any data itself and instead directly reads into the Data struct because it is a
+      `friend` class of the `ParticleContainer`
+    * The `reserve` method can be used to reserve space for large amounts of particles to reduce relocations
+* The child classes of `ParticleContainer` `DirectSumContainer` and `LinkedCellContainer` provide different
+  implementations of updating the pairwise forces acting on the particles
+    * `DirectSum` loops over all unique pairs of particles and updates the force in O (n^2)
+    * `LinkedCell` instead makes use of the linked cell algorithm and a cutoff radius of the pairwise force to reduce
+      the loop to ~O (n)
+    * Both implementations make use of Newton's third law and update the forces of both particles at the same time with
+      opposite signs. This halves the number of force calculations.
 * **Pattern**: Iterator, so implementation details of the Container are hidden.
 
 ### Physical forces: `namespace forces`
@@ -39,6 +42,7 @@ instantiation are separated and the testing framework can make direct use of all
   similar pattern.
 * Combining multiple forces is also possible in theory. As long as the `calculateForce` signature is maintained multiple
   forces can be grouped into one and passed to the simulator.
+* To make using the linked cell algorithm possible `Lennard Jones` supports a cutoff radius after which all forces are 0
 * **Pattern**: Strategy, so a new force is just another subclass and doesn't change the Simulator.
 
 ### Input and output: `namespace io`
@@ -51,20 +55,20 @@ instantiation are separated and the testing framework can make direct use of all
     * Writers need to implement an `onStep` method called at every iteration and may override `onEnd` for final
       summaries.
     * Writers can only read from the `ParticleContainer` but never write to it.
-    * Output is written to an output folder in the project root.
+    * Output is written to a new `out_<i>` folder inside the output directory which can be changed using the cli.
 * To allow for different input methods, we define the interface `InputReader`.
-    * Readers have to implement the method `readInParticles`, which fills a provided `ParticleContainer`.
+    * Readers have to implement the methods `readInParticles` and `readInSimulation`, which fill provided
+      `ParticleContainer`s and `SimulationParameter`s.
     * They should also make use of the `reserve` method before filling the container to reduce relocations.
-    * The `ParticleCreator` (default) initializes the simulation with arbitrary cuboids of particles and sets a starting
-      temperature. The old `FileReader` for lists of single particles is still available via `-f raw`.
+    * The `YamlReader` initializes the simulation with arbitrary arrangements of particles into shapes and single
+      particles.
 * **Pattern**: Strategy, so new readers share a unified interface; Observer, so OutputWriters can get notified without
   knowing their implementation.
 
 ### Parsing input parameters: `namespace cli` and `SimulationParameters`
 
 * `CommandLineInterface` is responsible for reading in and validating all options and arguments of the program.
-    * We use `getopt_long` to safely get all parameters and parsing functions to read out numerical options.
-    * We validate input with basic sanity checks (positive time step and end time etc.).
+    * We use `getopt_long` to safely get all parameters.
     * A simple help message is provided with the `-h` option.
 * `SimulationParameters` is a simple struct to store and pass back the command line arguments to the rest of the
   program.
@@ -74,6 +78,47 @@ instantiation are separated and the testing framework can make direct use of all
 * `MolSim.cpp` is the main file of the program. It is not supposed to touch any logic or do any computations.
 * It creates all the necessary components like readers, writers, force and the simulation, combines them and starts the
   simulation run.
+
+## Input File Format .yml
+
+### Scene building
+
+Defining simulation parameters and particle positions happens in YAML input files. A demonstration file can be found
+inside the input folder which demonstrates most of the functionality (`input/YamlReaderDemo.yml`).
+
+The input is split into two main parts:
+
+#### Simulation:
+
+Inside the simulation map, we define:
+
+* size of each timestep (`delta_t`)
+* end time (`end_t`)
+* output frequency (`out_interval`)
+* spatial dimensions (`3d`: true/false)
+* base name of the output files (`basename`)
+
+as well as choose and parametrize forces acting upon the particles. Available pairwise forces are Gravity and
+Lennard-Jones. Lennard-Jones is parametrized by changing its `sigma`, `epsilon` and `cutoff` variables. If `cutoff` is
+set, the simulation will automatically select the faster `LinkedCellContainer` instead of the `DirectSumContainer`.
+
+The simulation bounds are set by specifying an `anchor_point` and `dimensions` and the behavior (reflecting/outflow) at
+the boundaries on each axis also needs to be specified.
+
+Note that if the simulation is set to run with 2 dimension boundary conditions only need to be set of `x` and `y`.
+A boundary condition can be set per axis, each axis taking a `[lower, upper]` value. These correspond to the boundary
+conditions on the face with the lower and higher coordinate values.
+
+#### Scene:
+
+Inside the scene map, we can generate different arrangements of particles:
+
+* Cuboids
+* Ellipsoids
+* Singular particles
+
+They all take the same parameters (`anchor_point`, `dimensions`, `velocity`, `spacing`, `mass`, `type`). Multiple
+versions of one shape type can be generated using sequences.
 
 ## Usage
 
@@ -96,8 +141,6 @@ Configuration flags for different builds (passed to cmake):
 * `-DCMAKE_BUILD_TYPE=Debug` for a debug build (default: `Release`)
 * `-DENABLE_VTK_OUTPUT=OFF` to build without VTK output. Required on machines without VTK installed, otherwise the
   configuration fails. (default: `ON`)
-* `-DENABLE_OPENMP=OFF` to build without OpenMP for parallelization. Required on machines without OpenMp installed,
-  otherwise the configuration fails. (default: `ON`)
 * `-DBUILD_DOC_DOXYGEN=OFF` to disable the doc_doxygen target. (default: `ON`)
 * `-DUSE_GOOGLETEST=OFF` for google test to not be built. Speeds up compilation. (default: `ON`)
 
@@ -118,8 +161,8 @@ rm -rf build
 Run the final executable inside `build/`.
 
 ```bash
-./MolSim ../input/Assignment2_params -o 50 -e 5 -d 0.0002
-./MolSim ../input/Assignment2_params -o 50 -e 5 -d 0.0002 -s # is calculated serially
+./MolSim ../input/Assignment3_Input2.yml -v
+./MolSim ../input/Assignment3_Input2.yml -o ../output/sheet3 # writes to ../output/sheet3/out_<i>
 ```
 
 Parameters and arguments can also be checked via the `-h` or `--help` option.
@@ -128,23 +171,12 @@ Parameters and arguments can also be checked via the `-h` or `--help` option.
 Usage: ./MolSim [options] <input_file>
 
 Options:
-  -d, --delta-t <double>         time step size (default: 0.014)
-  -e, --t-end <double>           end time (default: 1000)
-  -o, --output-interval <int>    output is written every N iterations (default: 10)
   -l, --log-level <level>        trace|debug|info|warn|err|critical|off (default: info)
-  -f, --file-format <format>     input file format: raw|generator (default: generator)
+  -o, --output-dir <dir>         directory for the output files (default: ../output)
   -v, --vtk                      output simulation files using vtk (default: xyz)
-  -s, --serial                   calculate the forces serially (default: parallel)
   -b, --benchmark                run a benchmark (disables all output and logs)
   -h, --help                     print this help and exit
 ```
-
-The format of the input file has to be specified using `-f` so the correct InputReader gets selected:
-
-* `generator` (default): Definitions of shapes like cuboids filled with particles for the ParticleCreator, e.g.
-  `input/Assignment2_params`.
-* `raw`: List of single particles with position, velocity and mass for the FileReader, e.g.
-  `input/eingabe-sonne.txt`.
 
 Note `-v` is not always available which is also shown in the help message:
 
@@ -154,13 +186,9 @@ Note `-v` is not always available which is also shown in the help message:
 
 When the target doc_doxygen is executed, Doxygen creates a subfolder within the project root: `doxygen-output/`.
 
-This folder contains documentation generated by Doxygen as HTML and LaTeX.
+This folder contains documentation generated by Doxygen as HTML.
 
 The HTML Website can be viewed by opening `doxygen-output/html/index.html` in a browser.
-
-The LATEX Code can be used to generate a pdf, which contains the documentation, by executing `make` within
-the `doxygen-output/latex` folder (only if LATEX is installed). This creates a refman.pdf, which contains
-the full documentation.
 
 ### Tests
 
@@ -177,14 +205,32 @@ ctest --output-on-failure #Output anything outputted by the test program if the 
 
 Performance of the simulation can be measured by setting the `-b` flag during execution. This will set the log level to
 `off` and disable all OutputWriters except the `PerformanceWriter` which is used for the actual measurements. Careful
-this also means using the `-l`, `-v`, `-o` flag in combination has **no** effect.
+this also means using the `-l`, `-v` and `-o` flags in combination has **no** effect.
 
 Benchmarks should only be run on a release build.
 
-During a benchmark run the simulation will be executed normally on the input file (parallel or serial depending on the
-`-s` flag). In the end a summary over total runtime, cpu runtime, iterations and other statistics will be printed to
+During a benchmark run the simulation will be executed normally on the input file (currently always serially, on one
+thread). In the end a summary over total runtime, cpu runtime, iterations and other statistics will be printed to
 `std::cout`.
 
 ```bash
-./MolSim ../input/Assignment2_params -b -e 5 -d 0.0002
+./MolSim ../input/Assignment3_Benchmark.yml -b
 ```
+
+#### Linked cells vs. direct sum
+
+The two particle containers `DirectSumContainer` and `LinkedCellContainer` get benchmarked against each other on
+example input files (see `input/performance_runs`) with 1000, 2000, 4000, and 8000 particles over 2000 iterations.
+
+```bash
+./MolSim ../input/performance_runs/Performance_8000.yml -b
+```
+
+To run the direct sum version the `cutoff` has to be temporarily set to -1 to disable the linked cell algorithm.
+
+The results clearly show the direct_sum container scaling quadratically while linked cells remains roughly linear.
+At 8000 particles the linked cells are about 110 times faster.
+
+![Runtime per iteration](graphics/runtime_per_iteration.svg)
+
+![Total runtime](graphics/total_runtime.svg)

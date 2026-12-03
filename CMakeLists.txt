@@ -43,10 +43,22 @@ FetchContent_Declare(
 )
 FetchContent_MakeAvailable(spdlog)
 
+# yaml-cpp dependency
+FetchContent_Declare(
+        yaml-cpp
+        URL https://github.com/jbeder/yaml-cpp/archive/56e3bb550c91fd7005566f19c079cb7a503223cf.zip # use v0.9.0 (newest release)
+)
+# disable building unneeded yaml-cpp features
+set(YAML_CPP_BUILD_TOOLS OFF)
+set(YAML_CPP_BUILD_CONTRIB OFF)
+FetchContent_MakeAvailable(yaml-cpp)
+
+
 # build the core libary
 add_library(MolSimCore ${LIB_SRC})
 target_include_directories(MolSimCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 target_link_libraries(MolSimCore PUBLIC spdlog::spdlog)
+target_link_libraries(MolSimCore PUBLIC yaml-cpp::yaml-cpp)
 target_compile_options(MolSimCore PRIVATE ${COMPILE_FLAGS})
 
 # build the actual executable
@@ -66,6 +78,6 @@ endif ()
 list(APPEND CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR}/cmake/modules)
 
 include(vtk)
-include(openmp)
+# OpenMP is currently unused and so we dont include the module for it here anymore
 include(clang-format)
 include(doxygen)

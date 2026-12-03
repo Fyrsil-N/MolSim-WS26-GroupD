@@ -14,7 +14,7 @@
 #include <string>
 
 #include "OutputWriter.h"
-#include "ParticleContainer.h"
+#include "ParticleContainer/ParticleContainer.h"
 
 namespace io {
 

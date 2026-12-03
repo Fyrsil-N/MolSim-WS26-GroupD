@@ -123,11 +123,10 @@ inline Container elementWisePairOp(const Container &lhs, const Container &rhs, F
     Container ret = lhs;
     auto retIter = std::begin(ret);
     auto lhsIter = std::cbegin(lhs);
-    const auto lhsEnd = std::cend(lhs);
     auto rhsIter = std::cbegin(rhs);
-    const auto rhsEnd = std::cend(rhs);
 
-    for (; lhsIter != lhsEnd and rhsIter != rhsEnd; ++lhsIter, ++rhsIter, ++retIter) {
+    for (auto remaining = std::min(std::size(lhs), std::size(rhs)); remaining > 0;
+         --remaining, ++lhsIter, ++rhsIter, ++retIter) {
         *retIter = binaryFunction(*lhsIter, *rhsIter);
     }
 
@@ -160,6 +159,17 @@ inline Container elementWiseScalarOp(const Scalar &lhs, const Container &rhs, F 
 }
 
 /**
+ * Calculates the Squared L2 norm for a given container.
+ * @tparam Container
+ * @param c
+ * @return sum_i(c[i]*c[i]).
+ */
+template <class Container>
+auto squaredL2Norm(const Container &c) {
+    return std::accumulate(std::cbegin(c), std::cend(c), 0.0, [](auto a, auto b) { return a + b * b; });
+}
+
+/**
  * Calculates the L2 norm for a given container.
  * @tparam Container
  * @param c
@@ -167,8 +177,9 @@ inline Container elementWiseScalarOp(const Scalar &lhs, const Container &rhs, F 
  */
 template <class Container>
 auto L2Norm(const Container &c) {
-    return std::sqrt(std::accumulate(std::cbegin(c), std::cend(c), 0.0, [](auto a, auto b) { return a + b * b; }));
+    return std::sqrt(squaredL2Norm(c));
 }
+
 }  // namespace ArrayUtils
 
 /**

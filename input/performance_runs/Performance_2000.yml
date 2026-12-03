@@ -1,0 +1,27 @@
+# Task 2 runtime comparison
+simulation:
+  delta_t: 0.0005
+  end_t: 1 # 2000 iterations
+  out_interval: 1000
+  basename: Performance_2000
+  3d: false
+  domain:
+    anchor_point: [ 0, 0, 0 ]
+    dimensions: [ 76, 64, 1 ]
+    boundaries:
+      x: [ outflow, outflow ]
+      y: [ outflow, outflow ]
+  pair_force:
+    Lennard-Jones:
+      sigma: 1
+      epsilon: 5
+      cutoff: 3.0
+
+scene:
+  cuboids:
+    - anchor_point: [ 10, 10, 0 ]
+      dimensions: [ 50, 40, 1 ]
+      velocity: [ 0, 0, 0 ]
+      spacing: 1.1225
+      mass: 1
+      type: 0
