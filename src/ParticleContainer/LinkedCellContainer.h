@@ -162,6 +162,7 @@ class LinkedCellContainer : public ParticleContainer {
      * @param axis axis for the boundary to be applied along 0 = x, 1 = y, 2 = z
      * @param direction 0 for the lower face (smaller coordinate), 1 for the upper face
      * @param to_delete vector collecting all particles to be deleted globally for one boundary condition application
+     * @param force the force that pushed the particles and ghost particle apart
      */
     void applyReflection(size_t axis, size_t direction, std::vector<size_t> &to_delete,
                          const forces::PairwiseForce &force);

@@ -18,6 +18,11 @@ using testHelpers::InspectableLinkedCellsContainer;
 namespace {
 constexpr std::array<std::array<BoundaryCondition, 2>, 3> outflow{
     {{OUTFLOW, OUTFLOW}, {OUTFLOW, OUTFLOW}, {OUTFLOW, OUTFLOW}}};
+constexpr std::array<std::array<BoundaryCondition, 2>, 3> reflecting{
+    {{REFLECTING, REFLECTING}, {REFLECTING, REFLECTING}, {REFLECTING, REFLECTING}}};
+
+// force on a particle that is 0.5 from a reflective boundary (when using the sigma = 1 and epsilon = 5)
+constexpr double reflective_force = 120.0;
 }  // namespace
 
 // Tests that if there are particles in the Halo they all get deleted and cells in inner cells dont get touched.
@@ -77,4 +82,66 @@ TEST(OutflowTest, deletionBeforeForceUpdate) {
     ASSERT_EQ(container.size(), 1);
     EXPECT_EQ(container.getConstHandle(0).getType(), 0);
     EXPECT_EQ(force.function_calls, 0);
+}
+
+// Test that a particle is reflected close to the boundary for reflective boundary conditions
+// We create multiple particles along one boundary and then call applyBoundaryCondition. The test then checks that all
+// particles are repelled at a right angle from the boundary. This ensure the reflection works and that the ghost
+// particle only has an affect on the single particle not on surrounding ones as well.
+TEST(ReflectiveBoundariesTest, reflectionFromGhostParticle) {
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0, 1.0);
+    const forces::LennardJones force(1, 5, 3);
+
+    // a line of particles along the lower y boundary
+    for (int i = 0; i < 5; ++i) {
+        container.emplaceBack({1.5 * (i + 1), 0.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, i);
+    }
+
+    container.applyBoundaryConditions(force);
+
+    // check the ghost particles are gone
+    ASSERT_EQ(container.size(), 5);
+    // check the force direction and size
+    for (std::size_t i = 0; i < container.size(); ++i) {
+        EXPECT_EQ(container.getConstHandle(i).getF(), (std::array<double, 3>{0.0, reflective_force, 0.0}));
+    }
+}
+
+// Test that a particle is not attracted to the boundary (or to the ghost particle). Creating a line of particles along
+// a reflective boundary in a distance of more than 1/2*2^(1/6) sigma means when calling applyBoundaryCondition they
+// should not have any force at all. The boundary shouldn't repel here and should never attract and
+// applyBoundaryCondition shouldn't calculate any other forces.
+TEST(ReflectiveBoundariesTest, noAttractionToGhostParticle) {
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0, 1.0);
+    const forces::LennardJones force(1, 5, 3);
+
+    // a line of particles along the lower y boundary ( in the cutoff but not in the repulsive range of LJ)
+    for (int i = 0; i < 5; ++i) {
+        container.emplaceBack({1.5 * (i + 1), 1.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i);
+    }
+
+    container.applyBoundaryConditions(force);
+
+    // check the ghost particles are gone
+    ASSERT_EQ(container.size(), 5);
+    // check no force was applied
+    for (std::size_t i = 0; i < container.size(); ++i) {
+        EXPECT_EQ(container.getConstHandle(i).getF(), (std::array<double, 3>{0.0, 0.0, 0.0}));
+    }
+}
+
+// Test that a particle is reflected from multiple directions in a corner. We place a particle  at equal distance from
+// the boundaries in a corner of the domain and make sure the repulsive force points directly to the center of the
+// domain.
+TEST(ReflectiveBoundariesTest, reflectionFromMultipleDirections) {
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 9}, reflecting, true, 3.0, 1.0);
+    const forces::LennardJones force(1, 5, 3);
+
+    // lower domain corner
+    container.emplaceBack({0.5, 0.5, 0.5}, {0.0, 0.0, 0.0}, 1.0, 0);
+
+    container.applyBoundaryConditions(force);
+
+    // each boundary should push with the same force
+    EXPECT_EQ(container.getConstHandle(0).getF(), (std::array<double, 3>{reflective_force, reflective_force, reflective_force}));
 }

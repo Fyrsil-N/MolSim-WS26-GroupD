@@ -143,11 +143,3 @@ TEST(LinkedCellTest, deleteParticles) {
         EXPECT_EQ(particle.getM(), value);
     }
 }
-
-// Test mixed boundary conditions so all agree on the same directions
-
-// Test that a particle is reflected close to the boundary
-
-// Test that a particle is not attracted to the boundary
-
-// Test that a particle is reflected from multiple directions in a corner
