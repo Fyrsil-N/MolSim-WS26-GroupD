@@ -44,6 +44,11 @@ class LinkedCellContainer : public ParticleContainer {
     bool third_dim;
 
     /**
+     * flag that enables constant gravitational attraction in the -y direction
+     */
+    bool gravity_field;
+
+    /**
      * At distances smaller equal this the lennard jones force is repulsive (for reflective boundaries)
      */
     double repulsion_distance;
@@ -179,7 +184,7 @@ class LinkedCellContainer : public ParticleContainer {
      */
     LinkedCellContainer(const std::array<double, 3> &domain_anchor, const std::array<double, 3> &domain_dimensions,
                         const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions, bool third_dim,
-                        double r_cutoff, double sigma);
+                        double r_cutoff, double sigma, bool gravity_field);
 
     /**
      * Calculate the forces on the particles in the next timestep and move the current force into old_force.

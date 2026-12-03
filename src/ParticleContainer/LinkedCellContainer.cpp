@@ -8,12 +8,17 @@
 #include <cmath>
 
 #include "SimulationParameters.h"
+#include "forces/GravityField.h"
 
 LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anchor,
                                          const std::array<double, 3> &domain_dimensions,
                                          const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions,
-                                         const bool third_dim, const double r_cutoff, const double sigma)
-    : domain_anchor(domain_anchor), boundary_conditions(boundary_conditions), third_dim(third_dim) {
+                                         const bool third_dim, const double r_cutoff, const double sigma,
+                                         const bool gravity_field)
+    : domain_anchor(domain_anchor),
+      boundary_conditions(boundary_conditions),
+      third_dim(third_dim),
+      gravity_field(gravity_field) {
     for (size_t i = 0; i < domain_dimensions.size(); ++i) {
         const int inner_count = std::max(static_cast<int>(domain_dimensions[i] / r_cutoff), 1);
         cell_dimensions[i] = domain_dimensions[i] / inner_count;
@@ -129,6 +134,10 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
 
 void LinkedCellContainer::applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force) {
     for (size_t i = 0; i < cell.size(); ++i) {
+        if (gravity_field) {
+            data.forces[cell[i]] =
+                data.forces[cell[i]] + forces::GravityField::calculateGravity(getConstHandle(cell[i]));
+        }
         for (size_t j = i + 1; j < cell.size(); ++j) {
             std::array<double, 3> delta_f = force.calculateForce(getConstHandle(cell[i]), getConstHandle(cell[j]));
             data.forces[cell[i]] = data.forces[cell[i]] + delta_f;

@@ -11,8 +11,8 @@ simulation:
       # each axis (x, y, z) has [ lower face, upper face ] which correspond to the smaller and higher numerical values
       # -x, +x
       x: [ reflecting, reflecting ]
-      # -y, +y (here: particles leave through the bottom, bounce off the top)
-      y: [ outflow, reflecting ]
+      # -y, +y (here: particles leave through the top, bounce off the bottom)
+      y: [ reflecting, outflow ]
       # -z, +z
       z: [ outflow, outflow ] # only allowed if 3d = true
   pair_force:
@@ -23,6 +23,8 @@ simulation:
       cutoff: 3
 # Can also be:
 # pair_force: Gravity
+
+  gravity_field: true # applies gravitational attraction in the -y direction at each timestep to every particle (default: off)
 
 scene: # at least one shape is required (so the simulation isn't empty and makes sense to run)
   cuboids:

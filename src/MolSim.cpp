@@ -87,7 +87,7 @@ int main(int argc, char *argv[]) {
         if (params->r_cutoff > 0) {
             container = std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions,
                                                               params->boundary_conditions, params->third_dim,
-                                                              params->r_cutoff, params->sigma);
+                                                              params->r_cutoff, params->sigma, params->gravity_field);
             spdlog::info(
                 "Using the faster linked cell algorithm. To change set the cutoff radius to a negative value.");
         } else {

@@ -379,6 +379,7 @@ void YamlReader::readInSimulation(SimulationParameters &params) {
     params.output_interval = simulation.optional<int>("out_interval", 10);
     // has to be read before the domain
     params.third_dim = simulation.optional<bool>("3d", false);
+    params.gravity_field = simulation.optional<bool>("gravity_field", false);
 
     Section domain = simulation.section("domain");
     parseDomainParams(domain, params);
