@@ -176,21 +176,8 @@ void LinkedCellContainer::applyOutflow(size_t axis, size_t direction, std::vecto
 void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::vector<size_t> &to_delete,
                                           const forces::PairwiseForce &force) {
     //@TODO
-    int dim_i, dim_j;
-    switch (axis) {
-        case 0:
-            dim_i = 1;
-            dim_j = 2;
-            break;
-        case 1:
-            dim_i = 0;
-            dim_j = 2;
-            break;
-        default:
-            dim_i = 0;
-            dim_j = 1;
-            break;
-    }
+    int dim_i = axis == 0 ? 1 : 0;
+    int dim_j = axis == 2 ? 1 : 2;
 
     std::array<int, 3> cell_pos{};
     emplaceBack({}, {0, 0, 0}, 1, 0);
@@ -198,7 +185,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
     to_delete.push_back(ghost_index);
     ParticleHandle ghost = getHandle(ghost_index);
 
-    cell_pos[axis] = direction == 0 ? cell_counts[axis] - 2 : 0;
+    cell_pos[axis] = direction == 0 ? cell_counts[axis] - 3 : 0;
     double cell_coord = domain_anchor[axis] + cell_pos[axis] * cell_dimensions[axis];
 
     for (int i = 0; i < cell_counts[dim_i] - 2; ++i) {
