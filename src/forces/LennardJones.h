@@ -44,7 +44,7 @@ class LennardJones : public PairwiseForce {
     inline std::array<double, 3> calculateForce(const ConstParticleHandle p1,
                                                 const ConstParticleHandle p2) const override {
         // @TODO make this function inlinable (currently the interface blocks that)
-        const auto diff = p2.getX() - p1.getX();
+        const std::array<double, 3> diff = {p2.getPX() - p1.getPX(), p2.getPY() - p1.getPY(), p2.getPZ() - p1.getPZ()};
         const double r2 = ArrayUtils::squaredL2Norm(diff);
 
         if (cutoff > 0 && r2 > cutoff * cutoff) {

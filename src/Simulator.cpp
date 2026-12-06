@@ -6,8 +6,6 @@
 
 #include <spdlog/spdlog.h>
 
-#include "utils/ArrayUtils.h"
-
 Simulator::Simulator(ParticleContainer &particles_arg, std::unique_ptr<forces::PairwiseForce> pairwise_force_arg,
                      double delta_t_arg, double t_end_arg, bool parallel_execution_arg [[maybe_unused]],
                      std::vector<std::unique_ptr<io::OutputWriter>> output_writers_arg)
@@ -18,21 +16,29 @@ Simulator::Simulator(ParticleContainer &particles_arg, std::unique_ptr<forces::P
       parallel_execution_enabled(parallel_execution_arg),
       output_writers(std::move(output_writers_arg)) {}
 
-void Simulator::updateX() {
+void Simulator::updateX() const {
     for (auto &p : particles) {
-        auto delta_x = delta_t * p.getV() + delta_t * delta_t / (2 * p.getM()) * p.getF();
-        p.setX(p.getX() + delta_x);
+        const auto delta_px = delta_t * p.getVX() + delta_t * delta_t / (2 * p.getM()) * p.getFX();
+        const auto delta_py = delta_t * p.getVY() + delta_t * delta_t / (2 * p.getM()) * p.getFY();
+        const auto delta_pz = delta_t * p.getVZ() + delta_t * delta_t / (2 * p.getM()) * p.getFZ();
+        p.setPX(p.getPX() + delta_px);
+        p.setPY(p.getPY() + delta_py);
+        p.setPZ(p.getPZ() + delta_pz);
     }
 }
 
-void Simulator::updateV() {
+void Simulator::updateV() const {
     for (auto &p : particles) {
-        auto delta_v = delta_t / (2 * p.getM()) * (p.getOldF() + p.getF());
-        p.setV(p.getV() + delta_v);
+        const auto delta_vx = delta_t / (2 * p.getM()) * (p.getOFX() + p.getFX());
+        const auto delta_vy = delta_t / (2 * p.getM()) * (p.getOFY() + p.getFY());
+        const auto delta_vz = delta_t / (2 * p.getM()) * (p.getOFZ() + p.getFZ());
+        p.setVX(p.getVX() + delta_vx);
+        p.setVY(p.getVY() + delta_vy);
+        p.setVZ(p.getVZ() + delta_vz);
     }
 }
 
-void Simulator::runSimulation() {
+void Simulator::runSimulation() const {
     double current_time = 0;
 
     int iteration = 0;

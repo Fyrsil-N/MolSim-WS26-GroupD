@@ -126,9 +126,15 @@ TEST(LinkedCellTest, deleteParticles) {
 
     // check that the correct amount of particles was deleted (4)
     ASSERT_EQ(container.size(), 6);
-    EXPECT_EQ(container.data.velocities.size(), 6);
-    EXPECT_EQ(container.data.forces.size(), 6);
-    EXPECT_EQ(container.data.old_forces.size(), 6);
+    EXPECT_EQ(container.data.v_x.size(), 6);
+    EXPECT_EQ(container.data.v_y.size(), 6);
+    EXPECT_EQ(container.data.v_z.size(), 6);
+    EXPECT_EQ(container.data.f_x.size(), 6);
+    EXPECT_EQ(container.data.f_y.size(), 6);
+    EXPECT_EQ(container.data.f_z.size(), 6);
+    EXPECT_EQ(container.data.o_f_x.size(), 6);
+    EXPECT_EQ(container.data.o_f_y.size(), 6);
+    EXPECT_EQ(container.data.o_f_z.size(), 6);
     EXPECT_EQ(container.data.masses.size(), 6);
     EXPECT_EQ(container.data.types.size(), 6);
 
@@ -139,8 +145,12 @@ TEST(LinkedCellTest, deleteParticles) {
         const double value = expected_types[i];
 
         EXPECT_EQ(particle.getType(), expected_types[i]);
-        EXPECT_EQ(particle.getX(), (std::array<double, 3>{value, value, value}));
-        EXPECT_EQ(particle.getV(), (std::array<double, 3>{value, 0.0, 0.0}));
+        EXPECT_EQ(particle.getPX(), value);
+        EXPECT_EQ(particle.getPY(), value);
+        EXPECT_EQ(particle.getPZ(), value);
+        EXPECT_EQ(particle.getVX(), value);
+        EXPECT_EQ(particle.getVY(), 0.0);
+        EXPECT_EQ(particle.getVZ(), 0.0);
         EXPECT_EQ(particle.getM(), value);
     }
 }

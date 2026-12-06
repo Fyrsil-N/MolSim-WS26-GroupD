@@ -103,7 +103,9 @@ TEST(ReflectiveBoundariesTest, reflectionFromGhostParticle) {
     ASSERT_EQ(container.size(), 5);
     // check the force direction and size
     for (std::size_t i = 0; i < container.size(); ++i) {
-        EXPECT_EQ(container.getConstHandle(i).getF(), (std::array<double, 3>{0.0, reflective_force, 0.0}));
+        EXPECT_EQ(container.getConstHandle(i).getFX(), 0.0);
+        EXPECT_EQ(container.getConstHandle(i).getFY(), reflective_force);
+        EXPECT_EQ(container.getConstHandle(i).getFZ(), 0.0);
     }
 }
 
@@ -126,7 +128,9 @@ TEST(ReflectiveBoundariesTest, noAttractionToGhostParticle) {
     ASSERT_EQ(container.size(), 5);
     // check no force was applied
     for (std::size_t i = 0; i < container.size(); ++i) {
-        EXPECT_EQ(container.getConstHandle(i).getF(), (std::array<double, 3>{0.0, 0.0, 0.0}));
+        EXPECT_EQ(container.getConstHandle(i).getFX(), 0.0);
+        EXPECT_EQ(container.getConstHandle(i).getFY(), 0.0);
+        EXPECT_EQ(container.getConstHandle(i).getFZ(), 0.0);
     }
 }
 
@@ -143,6 +147,7 @@ TEST(ReflectiveBoundariesTest, reflectionFromMultipleDirections) {
     container.applyBoundaryConditions(force);
 
     // each boundary should push with the same force
-    EXPECT_EQ(container.getConstHandle(0).getF(),
-              (std::array<double, 3>{reflective_force, reflective_force, reflective_force}));
+    EXPECT_EQ(container.getConstHandle(0).getFX(), reflective_force);
+    EXPECT_EQ(container.getConstHandle(0).getFY(), reflective_force);
+    EXPECT_EQ(container.getConstHandle(0).getFZ(), reflective_force);
 }

@@ -49,10 +49,15 @@ void VTKWriter::onStep(const ParticleContainer &particles, int iteration, double
     type_array->SetNumberOfComponents(1);
 
     for (auto &p : particles) {
-        points->InsertNextPoint(p.getX().data());
+        //Building the output arrays due to the new SoA structure
+        std::array<double, 3> tmp_position = {p.getPX(), p.getPY(), p.getPZ()};
+        std::array<double, 3> tmp_velocities = {p.getVX(), p.getVY(), p.getVZ()};
+        std::array<double, 3> tmp_forces = {p.getFX(), p.getFY(), p.getFZ()};
+
+        points->InsertNextPoint(tmp_position.data());
         mass_array->InsertNextValue(static_cast<float>(p.getM()));
-        velocity_array->InsertNextTuple(p.getV().data());
-        force_array->InsertNextTuple(p.getF().data());
+        velocity_array->InsertNextTuple(tmp_velocities.data());
+        force_array->InsertNextTuple(tmp_forces.data());
         type_array->InsertNextValue(p.getType());
     }
 

@@ -32,7 +32,7 @@ void XYZWriter::onStep(const ParticleContainer &particles, int iteration, double
          << std::endl;
 
     for (auto &p : particles) {
-        std::array<double, 3> x = p.getX();
+        std::array<double, 3> x = {p.getPX(), p.getPY(), p.getPZ()};
         file << "Ar ";
         file.setf(std::ios_base::showpoint);
 

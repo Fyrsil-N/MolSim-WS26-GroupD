@@ -31,8 +31,13 @@ class DirectSumContainer : public ParticleContainer {
         for (std::size_t i = 0; i < n; ++i) {
             for (std::size_t j = i + 1; j < n; ++j) {
                 std::array<double, 3> delta_f = force.calculateForce(getConstHandle(i), getConstHandle(j));
-                data.forces[i] = data.forces[i] + delta_f;
-                data.forces[j] = data.forces[j] - delta_f;
+                data.f_x[i] += delta_f[0];
+                data.f_y[i] += delta_f[1];
+                data.f_z[i] += delta_f[2];
+
+                data.f_x[j] -= delta_f[0];
+                data.f_y[j] -= delta_f[1];
+                data.f_z[j] -= delta_f[2];
             }
         }
     }

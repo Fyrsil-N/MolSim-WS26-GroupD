@@ -9,24 +9,32 @@
  */
 struct ParticleData {
     /**
-     * Positions of the particles (Nx3)
+     * Vectors of the particle positions (for each dimension one)
      */
-    std::vector<std::array<double, 3>> positions{};
+    std::vector<double > p_x{};
+    std::vector<double > p_y{};
+    std::vector<double > p_z{};
 
     /**
-     * Velocities of the particles (Nx3)
+     * Vectors of the particle velocities (for each dimension one)
      */
-    std::vector<std::array<double, 3>> velocities{};
+    std::vector<double > v_x{};
+    std::vector<double > v_y{};
+    std::vector<double > v_z{};
 
     /**
-     * Forces effective on the particles
+     * Vectors of the effective forces on the particles (for each dimension one)
      */
-    std::vector<std::array<double, 3>> forces{};
+    std::vector<double > f_x{};
+    std::vector<double > f_y{};
+    std::vector<double > f_z{};
 
     /**
-     * Force which was effective on th particles in the last time step
+     * Vectors of the effective forces on the particles (for each dimension one)
      */
-    std::vector<std::array<double, 3>> old_forces{};
+    std::vector<double > o_f_x{};
+    std::vector<double > o_f_y{};
+    std::vector<double > o_f_z{};
 
     /**
      * Masses of th particles

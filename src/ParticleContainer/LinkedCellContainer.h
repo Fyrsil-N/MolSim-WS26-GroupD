@@ -160,7 +160,7 @@ class LinkedCellContainer : public ParticleContainer {
      * @param direction 0 for the lower face (smaller coordinate), 1 for the upper face
      * @param to_delete vector collecting all particles to be deleted globally for one boundary condition application
      */
-    void applyOutflow(size_t axis, size_t direction, std::vector<size_t> &to_delete);
+    void applyOutflow(size_t axis, size_t direction, std::vector<size_t> &to_delete) const;
 
     /**
      * Apply the Reflective Boundary condition. So repell every particle getting to close to the domain boundary.

@@ -27,7 +27,9 @@ TEST(LennardJonesTest, calculateForce) {
     const std::array<double, 3> distances = {1.0, pow(2, (1. / 6.)), 2.0};
     constexpr std::array<double, 3> results = {-120.0, 0.0, 0.908203125};
     for (std::size_t i = 0; i < results.size(); ++i) {
-        p2.setX({distances.at(i), 0.0, 0.0});
+        p2.setPX(distances.at(i));
+        p2.setPY(0.0);
+        p2.setPZ(0.0);
 
         const auto force1 = lennard_jones.calculateForce(p1, p2);
         const auto force2 = lennard_jones.calculateForce(p2, p1);
@@ -82,7 +84,9 @@ TEST(LennardJonesTest, calculateForceSigmaEpsilon) {
     const std::array<double, 3> distances = {sigma, pow(2, (1. / 6.)) * sigma, 2 * sigma};
     constexpr std::array<double, 3> results = {-36.0, 0.0, 0.2724609375};
     for (std::size_t i = 0; i < results.size(); ++i) {
-        p2.setX({distances.at(i), 0.0, 0.0});
+        p2.setPX(distances.at(i));
+        p2.setPY(0.0);
+        p2.setPZ(0.0);
 
         const auto force = lennard_jones.calculateForce(p1, p2);
 
@@ -137,7 +141,9 @@ TEST(LennardJonesCutOffTest, calculateForceWithCutoff) {
     const std::array<double, 4> distances = {1.0, pow(2, (1. / 6.)), 2.0, 4.0};
     constexpr std::array<double, 4> results = {-120.0, 0.0, 0.908203125, 0.0};
     for (std::size_t i = 0; i < results.size(); ++i) {
-        p2.setX({distances.at(i), 0.0, 0.0});
+        p2.setPX(distances.at(i));
+        p2.setPY(0.0);
+        p2.setPZ(0.0);
 
         const auto force1 = lennard_jones.calculateForce(p1, p2);
         const auto force2 = lennard_jones.calculateForce(p2, p1);
@@ -161,7 +167,9 @@ TEST(LennardJonesCutOffTest, particleAtCutoff) {
     auto p1 = container.getHandle(0);
     auto p2 = container.getHandle(1);
 
-    auto lennard_jones = forces::LennardJones(1, 5, ArrayUtils::L2Norm(p2.getX()));
+    std::array<double, 3> coords_tmp = {p2.getPX(), p2.getPY(), p2.getPZ()};
+
+    auto lennard_jones = forces::LennardJones(1, 5, ArrayUtils::L2Norm(coords_tmp));
 
     auto force = lennard_jones.calculateForce(p1, p2);
 

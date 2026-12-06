@@ -21,7 +21,7 @@ class Gravity : public PairwiseForce {
      */
     inline std::array<double, 3> calculateForce(const ConstParticleHandle p1,
                                                 const ConstParticleHandle p2) const override {
-        const auto diff = p2.getX() - p1.getX();
+        const std::array<double, 3> diff = {p2.getPX() - p1.getPX(), p2.getPY() - p1.getPY(), p2.getPZ() - p1.getPZ()};
         const double dist = ArrayUtils::L2Norm(diff);
         return (p1.getM() * p2.getM() / (dist * dist * dist)) * diff;
     }

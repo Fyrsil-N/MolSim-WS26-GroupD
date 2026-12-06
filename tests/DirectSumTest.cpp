@@ -18,7 +18,15 @@ namespace {
 // Expose the memory address of the data so that we can check for relocations later on
 class InspectableContainer : public DirectSumContainer {
    public:
-    const void *positionsAddress() const { return data.positions.data(); }
+    const void *positionXAddress() const {
+        return data.p_x.data();
+    }
+    const void *positionYAddress() const {
+        return data.p_y.data();
+    }
+    const void *positionZAddress() const {
+        return data.p_z.data();
+    }
 };
 
 class DirectSumTest : public ::testing::Test {
@@ -60,8 +68,7 @@ TEST_F(DirectSumTest, reserve) {
     // reserve space for 10 additional particles
     container.reserve(container.size() + 10);
 
-    // remember the position of the particle data in memory
-    const void *positions_address = container.positionsAddress();
+    const std::array<const void *, 3> positions_address = {container.positionXAddress(), container.positionYAddress(), container.positionZAddress()};
 
     // fill the container with 10 particles indexed using their type
     for (int i = 10; i < 20; i++) {
@@ -70,7 +77,9 @@ TEST_F(DirectSumTest, reserve) {
 
     ASSERT_EQ(container.size(), 20);
     // make sure the data (and by extension all particles) has not moved
-    ASSERT_EQ(positions_address, container.positionsAddress());
+    ASSERT_EQ(positions_address[0], container.positionXAddress());
+    ASSERT_EQ(positions_address[1], container.positionYAddress());
+    ASSERT_EQ(positions_address[2], container.positionZAddress());
 
     for (std::size_t i = 0; i < 20; i++) {
         EXPECT_EQ(container.getConstHandle(i).getType(), i);
@@ -106,9 +115,9 @@ TEST(DirectSumForceTest, updateForceAccumulatesForces) {
 
     std::size_t index = 0;
     for (const auto &p : container) {
-        EXPECT_DOUBLE_EQ(p.getF().at(0), -expected.at(index));
-        EXPECT_DOUBLE_EQ(p.getF().at(1), expected.at(index));
-        EXPECT_DOUBLE_EQ(p.getF().at(2), 2 * expected.at(index));
+        EXPECT_DOUBLE_EQ(p.getFX(), -expected.at(index));
+        EXPECT_DOUBLE_EQ(p.getFY(), expected.at(index));
+        EXPECT_DOUBLE_EQ(p.getFZ(), 2 * expected.at(index));
         ++index;
     }
 }

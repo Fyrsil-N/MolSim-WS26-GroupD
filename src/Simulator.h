@@ -48,12 +48,12 @@ class Simulator {
     /**
      * calculate the position for all particles and update it in place
      */
-    void updateX();
+    void updateX() const;
 
     /**
      * calculate the velocity for all particles and update it in place
      */
-    void updateV();
+    void updateV() const;
 
    public:
     /**
@@ -75,5 +75,5 @@ class Simulator {
      * Important: this method should only be called ONCE as it changes the state of the particles, so two calls of the
      * Simulation are NOT the same simulation!
      */
-    void runSimulation();
+    void runSimulation() const;
 };

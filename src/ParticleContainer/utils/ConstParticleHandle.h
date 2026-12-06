@@ -1,6 +1,5 @@
 #pragma once
 
-#include <array>
 #include <cstddef>
 
 #include "ParticleContainer/ParticleData.h"
@@ -31,28 +30,76 @@ class ConstParticleHandle {
 
    public:
     /**
-     * Get the position of the particle.
-     * @return the position in 3D space (x, y, z)
+     * Get the x-position of the particle.
+     * @return the position on the x-axis in space
      */
-    std::array<double, 3> getX() const { return const_data->positions[index]; }
+    double getPX() const { return const_data->p_x[index]; }
 
     /**
-     * Get the velocity of the particle.
-     * @return the velocity in 3D space
+     * Get the y-position of the particle.
+     * @return the position on the y-axis in space
      */
-    std::array<double, 3> getV() const { return const_data->velocities[index]; }
+    double getPY() const { return const_data->p_y[index]; }
 
     /**
-     * Get the current force on the particle.
-     * @return the force in 3D space
+     * Get the z-position of the particle.
+     * @return the position on the z-axis in space
      */
-    std::array<double, 3> getF() const { return const_data->forces[index]; }
+    double getPZ() const { return const_data->p_z[index]; }
 
     /**
-     * Get the force on the particle in the old time step.
-     * @return the force in 3D space
+     * Get the x-velocity of the particle.
+     * @return the velocity on the x-axis in space
      */
-    std::array<double, 3> getOldF() const { return const_data->old_forces[index]; }
+    double getVX() const { return const_data->v_x[index]; }
+
+    /**
+     * Get the y-velocity of the particle.
+     * @return the velocity on the y-axis in space
+     */
+    double getVY() const { return const_data->v_y[index]; }
+
+    /**
+     * Get the z-velocity of the particle.
+     * @return the velocity on the z-axis in space
+     */
+    double getVZ() const { return const_data->v_z[index]; }
+
+    /**
+     * Get the current x-force on the particle.
+     * @return the current force on the particle on the x-axis in space
+     */
+    double getFX() const { return const_data->f_x[index]; }
+
+    /**
+     * Get the current y-force on the particle.
+     * @return the current force on the particle on the y-axis in space
+     */
+    double getFY() const { return const_data->f_y[index]; }
+
+    /**
+     * Get the current z-force on the particle.
+     * @return the current force on the particle on the z-axis in space
+     */
+    double getFZ() const { return const_data->f_z[index]; }
+
+    /**
+     * Get the x-force on the particle in the old time step.
+     * @return the x-force in 3D space
+     */
+    double getOFX() const { return const_data->o_f_x[index]; }
+
+    /**
+     * Get the y-force on the particle in the old time step.
+     * @return the y-force in 3D space
+     */
+    double getOFY() const { return const_data->o_f_y[index]; }
+
+    /**
+     * Get the z-force on the particle in the old time step.
+     * @return the z-force in 3D space
+     */
+    double getOFZ() const { return const_data->o_f_z[index]; }
 
     /**
      * Get the mass of the particle.
