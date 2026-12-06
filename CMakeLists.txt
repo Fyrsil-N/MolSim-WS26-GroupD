@@ -27,9 +27,10 @@ list(FILTER LIB_SRC EXCLUDE REGEX MolSim\.cpp)
 # activate all compiler warnings. Clean up your code :P
 # depending on the compiler different flags are used
 set(COMPILE_FLAGS
-        "$<$<CXX_COMPILER_ID:GNU>:-Wall;-Wextra;-Wpedantic>"
-        "$<$<CXX_COMPILER_ID:Clang>:-Wall;-Wextra;-Wpedantic>"
-        "$<$<CXX_COMPILER_ID:AppleClang>:-Wall;-Wextra;-Wpedantic>"
+        "$<$<CXX_COMPILER_ID:GNU>:-Wall;-Wextra;-Wpedantic;-O3;-march=native>"
+        # Activate Compiler optimization for vectorizing
+        "$<$<CXX_COMPILER_ID:Clang>:-Wall;-Wextra;-Wpedantic;-O3;-march=native>"
+        "$<$<CXX_COMPILER_ID:AppleClang>:-Wall;-Wextra;-Wpedantic;-O3;-march=native>"
         # disable some spam warnings for icpc...
         $<$<CXX_COMPILER_ID:Intel>:-w3 -wd383,981,1418,1572,2259>
 )
