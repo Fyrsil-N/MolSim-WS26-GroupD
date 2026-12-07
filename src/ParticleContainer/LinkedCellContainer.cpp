@@ -13,12 +13,10 @@
 LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anchor,
                                          const std::array<double, 3> &domain_dimensions,
                                          const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions,
-                                         const bool third_dim, const double r_cutoff, const double sigma,
-                                         const bool gravity_field)
+                                         const bool third_dim, const double r_cutoff, const double sigma)
     : domain_anchor(domain_anchor),
       boundary_conditions(boundary_conditions),
-      third_dim(third_dim),
-      gravity_field(gravity_field) {
+      third_dim(third_dim) {
     for (size_t i = 0; i < domain_dimensions.size(); ++i) {
         const int inner_count = std::max(static_cast<int>(domain_dimensions[i] / r_cutoff), 1);
         cell_dimensions[i] = domain_dimensions[i] / inner_count;
@@ -125,7 +123,7 @@ void LinkedCellContainer::sortParticles() {
     }
 }
 
-void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
+void LinkedCellContainer::updateForce(const forces::PairwiseForce &force, const forces::ForceField &field) {
     // reset the old force
     resetForces();
 
@@ -139,20 +137,19 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force) {
 
     // compute the force of particles using a forward stencil and newtons third law.
     for (const auto cell : inner_cells) {
-        applyForcesInCell(cells[cell], force);
+        applyForcesInCell(cells[cell], force, field);
         for (const auto offset : forward_stencil) {
             applyForcesBetweenCells(cells[cell], cells[cell + offset], force);
         }
     }
 }
 
-void LinkedCellContainer::applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force) {
+void LinkedCellContainer::applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force, const forces::ForceField &field) {
     for (size_t i = 0; i < cell.size(); ++i) {
-        if (gravity_field) {
-            data.f_x[cell[i]] += forces::GravityField::calculateGravity(getConstHandle(cell[i]))[0];
-            data.f_y[cell[i]] += forces::GravityField::calculateGravity(getConstHandle(cell[i]))[1];
-            data.f_z[cell[i]] += forces::GravityField::calculateGravity(getConstHandle(cell[i]))[2];
-        }
+        std::array<double, 3> grav_f = field.calculateForce(getConstHandle(cell[i]));
+        data.f_x[cell[i]] += grav_f[0];
+        data.f_y[cell[i]] += grav_f[1];
+        data.f_z[cell[i]] += grav_f[2];
         for (size_t j = i + 1; j < cell.size(); ++j) {
             std::array<double, 3> delta_f = force.calculateForce(getConstHandle(cell[i]), getConstHandle(cell[j]));
             data.f_x[cell[i]] += delta_f[0];

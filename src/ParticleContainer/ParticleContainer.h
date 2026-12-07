@@ -12,6 +12,7 @@
 #include "ParticleContainer/utils/ParticleHandle.h"
 #include "ParticleContainer/utils/ParticleIterator.h"
 #include "ParticleData.h"
+#include "forces/GravityField.h"
 #include "forces/PairwiseForce.h"
 
 /**
@@ -138,6 +139,7 @@ class ParticleContainer {
     /**
      * Iterate over every unique pair of particles in the container and apply f(p_i, p_j).
      * @param force Callable taking two Particle references
+     * @param field Callable taking one Particle reference
      */
-    virtual void updateForce(const forces::PairwiseForce &force) = 0;
+    virtual void updateForce(const forces::PairwiseForce &force, const forces::ForceField &field) = 0;
 };

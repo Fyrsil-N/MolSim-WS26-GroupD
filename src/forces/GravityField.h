@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "ForceField.h"
 #include "ParticleContainer/utils/ConstParticleHandle.h"
 
 namespace forces {
@@ -11,15 +12,24 @@ namespace forces {
 /**
  * This class implements constant gravitational attraction in the -y direction.
  */
-class GravityField {
+class GravityField : public ForceField {
+protected:
+    double g;
+
    public:
     /**
+     * Constructor parametrizing g
+     * @param g the value for g
+     */
+    explicit GravityField(const double g): g(g) {}
+
+    /**
      * Calculates the force to be applied to a specific particle
-     * @param particle the particle to apply gravitational attraction to
+     * @param p the particle to apply gravitational attraction to
      * @return the force to be applied to the particle
      */
-    static inline std::array<double, 3> calculateGravity(const ConstParticleHandle &particle) {
-        return {0, -9.81 * particle.getM(), 0};
+    std::array<double, 3> calculateForce(ConstParticleHandle p) const override {
+        return {0, g * p.getM(), 0};
     }
 };
 

@@ -7,10 +7,11 @@
 #include <spdlog/spdlog.h>
 
 Simulator::Simulator(ParticleContainer &particles_arg, std::unique_ptr<forces::PairwiseForce> pairwise_force_arg,
-                     double delta_t_arg, double t_end_arg, bool parallel_execution_arg [[maybe_unused]],
-                     std::vector<std::unique_ptr<io::OutputWriter>> output_writers_arg)
+                     std::unique_ptr<forces::ForceField> force_field_arg, double delta_t_arg, double t_end_arg,
+                     bool parallel_execution_arg [[maybe_unused]], std::vector<std::unique_ptr<io::OutputWriter>> output_writers_arg)
     : particles(particles_arg),
       pairwise_force(std::move(pairwise_force_arg)),
+      force_field(std::move(force_field_arg)),
       delta_t(delta_t_arg),
       t_end(t_end_arg),
       parallel_execution_enabled(parallel_execution_arg),
@@ -46,7 +47,7 @@ void Simulator::runSimulation() const {
     int total_iterations = static_cast<int>(round((t_end / delta_t)));
 
     // call updateF() once before the loop to set a real starting force and not 0 for the first iteration.
-    particles.updateForce(*pairwise_force);
+    particles.updateForce(*pairwise_force, *force_field);
     // record the initial state of the simulation regardless of output interval
     for (auto &writer : output_writers) {
         writer->onStep(particles, iteration, current_time);
@@ -54,7 +55,7 @@ void Simulator::runSimulation() const {
 
     for (iteration = 1; iteration <= total_iterations; iteration++) {
         updateX();
-        particles.updateForce(*pairwise_force);
+        particles.updateForce(*pairwise_force, *force_field);
         updateV();
 
         current_time = iteration * delta_t;

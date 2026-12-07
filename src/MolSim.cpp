@@ -87,7 +87,7 @@ int main(int argc, char *argv[]) {
         if (params->r_cutoff > 0) {
             container = std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions,
                                                               params->boundary_conditions, params->third_dim,
-                                                              params->r_cutoff, params->sigma, params->gravity_field);
+                                                              params->r_cutoff, params->sigma);
             spdlog::info(
                 "Using the faster linked cell algorithm. To change set the cutoff radius to a negative value.");
         } else {
@@ -113,6 +113,8 @@ int main(int argc, char *argv[]) {
                 throw std::logic_error("Unknown force type");
         }
 
+        auto grav = std::make_unique<forces::GravityField>(params->gravity_field);
+
         // disable in-simulation logging for benchmarks
         if (params->benchmark_run) {
             spdlog::warn("Running benchmark and disabling all following logs...");
@@ -120,7 +122,7 @@ int main(int argc, char *argv[]) {
         }
 
         // instantiate and start the Simulator
-        Simulator simulator{*container,    std::move(force),    params->delta_t,
+        Simulator simulator{*container, std::move(force), std::move(grav), params->delta_t,
                             params->t_end, params->omp_enabled, std::move(output_writers)};
         spdlog::info("Hello from MolSim for PSE! Simulating for {0:d} iterations...",
                      static_cast<int>(params->t_end / params->delta_t));

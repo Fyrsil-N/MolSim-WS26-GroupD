@@ -113,7 +113,7 @@ struct SimulationParameters {
     /**
      * flag that enables constant gravitational attraction in the -y direction
      */
-    bool gravity_field = false;
+    double gravity_field = 0;
 
     /**
      * sigma parameter for the lennard jones force

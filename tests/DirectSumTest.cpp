@@ -29,7 +29,7 @@ class InspectableContainer : public DirectSumContainer {
     }
 };
 
-class DirectSumTest : public ::testing::Test {
+class DirectSumTest : public testing::Test {
    protected:
     InspectableContainer container;
 
@@ -89,11 +89,12 @@ TEST_F(DirectSumTest, reserve) {
 // Test that DirectSumContainer::updateForce actually goes over each unique pair exactly once
 TEST_F(DirectSumTest, updateForce) {
     CallCountingForce force;
+    std::unique_ptr<forces::GravityField> field = std::make_unique<forces::GravityField>(0);
 
     // compute the number of unique pairs
     std::size_t expected_number_of_pairs = container.size() * (container.size() - 1) / 2;
 
-    container.updateForce(force);
+    container.updateForce(force, *field);
 
     ASSERT_EQ(force.function_calls, expected_number_of_pairs);
     ASSERT_EQ(force.pairs.size(), expected_number_of_pairs);
@@ -103,6 +104,8 @@ TEST_F(DirectSumTest, updateForce) {
 TEST(DirectSumForceTest, updateForceAccumulatesForces) {
     const UniquePairsForce pair_force;
 
+    std::unique_ptr<forces::GravityField> field = std::make_unique<forces::GravityField>(0);
+
     // pair (0, 1) -> 2, pair (0, 2) -> 3, pair (1, 2) -> 6
     constexpr std::array<double, 3> expected = {2.0 + 3.0, -2.0 + 6.0, -3.0 - 6.0};
 
@@ -111,7 +114,7 @@ TEST(DirectSumForceTest, updateForceAccumulatesForces) {
         container.emplaceBack({0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i);
     }
 
-    container.updateForce(pair_force);
+    container.updateForce(pair_force, *field);
 
     std::size_t index = 0;
     for (const auto &p : container) {
