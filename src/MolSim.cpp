@@ -40,9 +40,9 @@ std::vector<std::unique_ptr<io::OutputWriter>> setupOutputWriters(const Simulati
 
     std::filesystem::create_directories(params.output_dir);
 
-    std::filesystem::path out_dir = params.output_dir / ("out_0");
+    std::filesystem::path out_dir = params.output_dir / (params.output_file_basename + "_0");
     for (int i = 0; std::filesystem::exists(out_dir); ++i) {
-        out_dir = params.output_dir / ("out_" + std::to_string(i));
+        out_dir = params.output_dir / (params.output_file_basename + "_" + std::to_string(i));
     }
     std::filesystem::create_directory(out_dir);
     spdlog::info("Outputting to {}.", std::filesystem::absolute(out_dir).string());
