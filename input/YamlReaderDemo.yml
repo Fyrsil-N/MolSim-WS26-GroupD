@@ -24,7 +24,7 @@ simulation:
 # Can also be:
 # pair_force: Gravity
 
-  gravity_field: true # applies gravitational attraction in the -y direction at each timestep to every particle (default: off)
+  gravity_field: 100 # applies gravitational attraction in the y direction at each timestep to every particle (default: 0)
 
 scene: # at least one shape is required (so the simulation isn't empty and makes sense to run)
   cuboids:

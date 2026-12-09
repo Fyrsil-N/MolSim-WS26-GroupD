@@ -41,9 +41,9 @@ std::vector<std::unique_ptr<io::OutputWriter>> setupOutputWriters(const Simulati
 
     std::filesystem::create_directories(params.output_dir);
 
-    std::filesystem::path out_dir = params.output_dir / ("out_0");
+    std::filesystem::path out_dir = params.output_dir / (params.output_file_basename + "_0");
     for (int i = 0; std::filesystem::exists(out_dir); ++i) {
-        out_dir = params.output_dir / ("out_" + std::to_string(i));
+        out_dir = params.output_dir / (params.output_file_basename + "_" + std::to_string(i));
     }
     std::filesystem::create_directory(out_dir);
     spdlog::info("Outputting to {}.", std::filesystem::absolute(out_dir).string());
@@ -88,7 +88,7 @@ int main(int argc, char *argv[]) {
         if (params->r_cutoff > 0) {
             container = std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions,
                                                               params->boundary_conditions, params->third_dim,
-                                                              params->r_cutoff, params->sigma, params->gravity_field);
+                                                              params->r_cutoff, params->sigma);
             spdlog::info(
                 "Using the faster linked cell algorithm. To change set the cutoff radius to a negative value.");
         } else {
@@ -114,6 +114,8 @@ int main(int argc, char *argv[]) {
                 throw std::logic_error("Unknown force type");
         }
 
+        auto grav = std::make_unique<forces::GravityField>(params->gravity_field);
+
         // disable in-simulation logging for benchmarks
         if (params->benchmark_run) {
             spdlog::warn("Running benchmark and disabling all following logs...");
@@ -127,7 +129,7 @@ int main(int argc, char *argv[]) {
         auto thermostat = Thermostat(*thermostat_particle_data, params->third_dim, params->gradual_velocity_scaling, params->temperature_init, params->n_thermostat, params->temperature_target, params->temperature_delta, params->thermostat_active);
 
         // instantiate and start the Simulator
-        Simulator simulator{*container,    std::move(force),    params->delta_t,
+        Simulator simulator{*container, std::move(force), std::move(grav), params->delta_t,
                             params->t_end, params->omp_enabled, std::move(output_writers), thermostat};
         spdlog::info("Hello from MolSim for PSE! Simulating for {0:d} iterations...",
                      static_cast<int>(params->t_end / params->delta_t));

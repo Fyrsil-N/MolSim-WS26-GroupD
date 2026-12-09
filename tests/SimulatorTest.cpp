@@ -55,15 +55,16 @@ class SimulatorTest : public ::testing::Test {
         auto force_mock = std::make_unique<::testing::NiceMock<MockForce>>();
         force = force_mock.get();
 
+        auto grav = std::make_unique<forces::GravityField>(0);
+
         auto writer_mock = std::make_unique<::testing::NiceMock<MockOutputWriter>>();
         writer = writer_mock.get();
 
         std::vector<std::unique_ptr<io::OutputWriter>> output_writers;
         output_writers.push_back(std::move(writer_mock));
-
         Thermostat thermostat = Thermostat(*container.getParticleData(), false, false, 0.0, 1000, 0.0, 0.0, false);
+        return Simulator{container, std::move(force_mock), std::move(grav), delta_t, t_end, parallel, std::move(output_writers), thermostat};
 
-        return Simulator{container, std::move(force_mock), delta_t, t_end, parallel, std::move(output_writers), thermostat};
     }
 };
 }  // namespace

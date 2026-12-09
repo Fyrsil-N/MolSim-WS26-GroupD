@@ -9,6 +9,7 @@
 #include "DirectSumContainer.h"
 #include "ParticleContainer.h"
 #include "SimulationParameters.h"
+#include "forces/GravityField.h"
 
 /**
  * This version of the ParticleContainer implements calculating the forces for the particles via the linked-cell
@@ -42,11 +43,6 @@ class LinkedCellContainer : public ParticleContainer {
      * Whether the third spatial dimension is enabled
      */
     bool third_dim;
-
-    /**
-     * flag that enables constant gravitational attraction in the -y direction
-     */
-    bool gravity_field;
 
     /**
      * At distances smaller equal this the lennard jones force is repulsive (for reflective boundaries)
@@ -142,8 +138,9 @@ class LinkedCellContainer : public ParticleContainer {
      * Apply the force to every pair of unique particles within one cell (using Newton's third law).
      * @param cell particle indices of the cell
      * @param force PairwiseForce that acts between the particles
+     * @param field GravityField that acts on every particle
      */
-    void applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force);
+    void applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force, const forces::ForceField &field);
 
     /**
      * Apply the force to every pair of unique particles with one particle from each cell (using Newton's third law).
@@ -184,15 +181,16 @@ class LinkedCellContainer : public ParticleContainer {
      */
     LinkedCellContainer(const std::array<double, 3> &domain_anchor, const std::array<double, 3> &domain_dimensions,
                         const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions, bool third_dim,
-                        double r_cutoff, double sigma, bool gravity_field);
+                        double r_cutoff, double sigma);
 
     /**
      * Calculate the forces on the particles in the next timestep and move the current force into old_force.
      * The algorithm to do this is the linked_cells_algorithm so this takes O(n).
      * Every inner cell is paired with itself and its forward neighbours.
      * @param force PairwiseForce that acts between all pairs of unique particles
+     * @param field ForceField that acts on every particle
      */
-    void updateForce(const forces::PairwiseForce &force) override;
+    void updateForce(const forces::PairwiseForce &force, const forces::ForceField &field) override;
 
     /**
      * Apply the boundary conditions to all the faces of the domain as specified by the boundary conditions given during
