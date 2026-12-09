@@ -8,12 +8,8 @@
 
 #include <array>
 
-#include "utils/ArrayUtils.h"
-#include "utils/MaxwellBoltzmannDistribution.h"
-
 namespace io {
-void ParticleGenerator::generateCuboid(const ShapeParameters &params, ParticleContainer &particles,
-                                       const bool third_dim) {
+void ParticleGenerator::generateCuboid(const ShapeParameters &params, ParticleContainer &particles) {
     particles.reserve(particles.size() +
                       params.particle_dims.at(0) * params.particle_dims.at(1) * params.particle_dims.at(2));
     for (size_t x = 0; x < params.particle_dims.at(0); ++x) {
@@ -24,7 +20,7 @@ void ParticleGenerator::generateCuboid(const ShapeParameters &params, ParticleCo
                                   params.anchor_point.at(2) + static_cast<double>(z) * params.spacing};
 
                 particles.emplaceBack(pos,
-                                      params.velocity + maxwellBoltzmannDistributedVelocity(0.1, third_dim ? 3 : 2),
+                                      params.velocity,
                                       params.particle_mass, params.type);
             }
         }
@@ -35,10 +31,9 @@ void ParticleGenerator::generateCuboid(const ShapeParameters &params, ParticleCo
                   params.particle_mass, params.type);
 }
 
-void ParticleGenerator::generateParticle(const ShapeParameters &params, ParticleContainer &particles,
-                                         const bool third_dim) {
+void ParticleGenerator::generateParticle(const ShapeParameters &params, ParticleContainer &particles) {
     particles.emplaceBack(params.anchor_point,
-                          params.velocity + maxwellBoltzmannDistributedVelocity(0.1, third_dim ? 3 : 2),
+                          params.velocity,
                           params.particle_mass, params.type);
 }
 
@@ -73,7 +68,7 @@ void ParticleGenerator::generateEllipsoid(const ShapeParameters &params, Particl
                                   : 0;
 
                     particles.emplaceBack(pos,
-                                          params.velocity + maxwellBoltzmannDistributedVelocity(0.1, third_dim ? 3 : 2),
+                                          params.velocity,
                                           params.particle_mass, params.type);
                 }
             }

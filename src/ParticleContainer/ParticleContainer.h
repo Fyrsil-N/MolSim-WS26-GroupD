@@ -140,4 +140,10 @@ class ParticleContainer {
      * @param force Callable taking two Particle references
      */
     virtual void updateForce(const forces::PairwiseForce &force) = 0;
+
+    /**
+     * Getter for the AoS of the particles (used for e.g. the thermostat)
+     * @return reference to the AoS of the particles
+     */
+    ParticleData* getParticleData() { return &data; }
 };

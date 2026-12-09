@@ -17,6 +17,8 @@ simulation:
       sigma: 1.2
       epsilon: 2.5
       cutoff: 3.0
+  temperature_init: 1
+  n_thermostat: 10
 
 scene:
   cuboids:

@@ -8,6 +8,7 @@
 #include "ParticleContainer/LinkedCellContainer.h"
 #include "ParticleContainer/ParticleContainer.h"
 #include "Simulator.h"
+#include "Temperature/Thermostat.h"
 #include "cli/CommandLineInterface.h"
 #include "forces/Gravity.h"
 #include "forces/LennardJones.h"
@@ -119,9 +120,15 @@ int main(int argc, char *argv[]) {
             spdlog::set_level(spdlog::level::off);
         }
 
+        //Claim a reference to the SoA of the particles, since the thermostat needs to perform a lot of operations on it
+        ParticleData *thermostat_particle_data = container->getParticleData();
+
+        //Create the thermostat to pass it on to the Simulator
+        auto thermostat = Thermostat(*thermostat_particle_data, params->third_dim, params->gradual_velocity_scaling, params->temperature_init, params->n_thermostat, params->temperature_target, params->temperature_delta, params->thermostat_active);
+
         // instantiate and start the Simulator
         Simulator simulator{*container,    std::move(force),    params->delta_t,
-                            params->t_end, params->omp_enabled, std::move(output_writers)};
+                            params->t_end, params->omp_enabled, std::move(output_writers), thermostat};
         spdlog::info("Hello from MolSim for PSE! Simulating for {0:d} iterations...",
                      static_cast<int>(params->t_end / params->delta_t));
         simulator.runSimulation();

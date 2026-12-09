@@ -61,7 +61,9 @@ class SimulatorTest : public ::testing::Test {
         std::vector<std::unique_ptr<io::OutputWriter>> output_writers;
         output_writers.push_back(std::move(writer_mock));
 
-        return Simulator{container, std::move(force_mock), delta_t, t_end, parallel, std::move(output_writers)};
+        Thermostat thermostat = Thermostat(*container.getParticleData(), false, false, 0.0, 1000, 0.0, 0.0, false);
+
+        return Simulator{container, std::move(force_mock), delta_t, t_end, parallel, std::move(output_writers), thermostat};
     }
 };
 }  // namespace

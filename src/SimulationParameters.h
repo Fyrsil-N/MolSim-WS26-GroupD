@@ -124,4 +124,34 @@ struct SimulationParameters {
      * epsilon parameter for the lennard jones force
      */
     double epsilon = 5;
+
+    /**
+     * Temperature, which should hold for the start of the simulation
+     */
+    double temperature_init;
+
+    /**
+     * nth iteration, for which the thermostat should be applied
+     */
+    int n_thermostat;
+
+    /**
+     * The target temperature, to which the thermostat should adjust the average temperature, is equal to temperature_init if not set
+     */
+    double temperature_target;
+
+    /**
+     * Maximum temperature width, which the thermostat is allowed to be applied, infinity, if not set
+     */
+    double temperature_delta;
+
+    /**
+     * If set, the temperature is adjusted gradually and not straight up
+     */
+    bool gradual_velocity_scaling;
+
+    /**
+     * Turns the thermostat on/off, normally on
+     */
+    bool thermostat_active;
 };

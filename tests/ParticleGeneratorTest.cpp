@@ -31,7 +31,7 @@ TEST(ParticleGeneratorTest, generateParticle3D) {
     // spacing and dimension shouldn't matter and are left initialized for that reason
     constexpr ShapeParameters cuboid_params = {anchor, {}, velocity, {}, mass, type};
 
-    generator.generateParticle(cuboid_params, *container_ptr, true);
+    generator.generateParticle(cuboid_params, *container_ptr);
     ASSERT_EQ(container_ptr->size(), 1);
 
     // loop over x, y, z coordinate
@@ -56,7 +56,7 @@ TEST(ParticleGeneratorTest, generateCuboid3D) {
     constexpr ShapeParameters cuboid_params = {anchor, dims, velocity, spacing, mass, type};
     constexpr std::size_t particle_count = dims[0] * dims[1] * dims[2];
 
-    generator.generateCuboid(cuboid_params, *container_ptr, true);
+    generator.generateCuboid(cuboid_params, *container_ptr);
 
     ASSERT_EQ(container_ptr->size(), particle_count);
 
@@ -95,7 +95,7 @@ TEST(ParticleGeneratorTest, generateCuboid2D) {
     constexpr ShapeParameters cuboid_params = {anchor, dims2d, velocity2d, spacing, mass, type};
     constexpr size_t particle_count = dims[0] * dims[1];
 
-    generator.generateCuboid(cuboid_params, *container_ptr, false);
+    generator.generateCuboid(cuboid_params, *container_ptr);
 
     ASSERT_EQ(container_ptr->size(), particle_count);
 

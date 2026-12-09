@@ -17,17 +17,15 @@ class ParticleGenerator {
      * Generates a cuboid based on given parameters.
      * @param params the shape parameters
      * @param particles ParticleContainer to store all the newly generated particles
-     * @param third_dim Whether the third spatial dimension is enabled
      */
-    static void generateCuboid(const ShapeParameters &params, ParticleContainer &particles, bool third_dim);
+    static void generateCuboid(const ShapeParameters &params, ParticleContainer &particles);
 
     /**
      * Generates a particle based on given parameters.
      * @param params the shape parameters
      * @param particles ParticleContainer to store all the newly generated particles
-     * @param third_dim Whether the third spatial dimension is enabled
      */
-    static void generateParticle(const ShapeParameters &params, ParticleContainer &particles, bool third_dim);
+    static void generateParticle(const ShapeParameters &params, ParticleContainer &particles);
 
     /**
      * Generates an ellipsoid based on given parameters.

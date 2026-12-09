@@ -12,6 +12,8 @@ simulation:
     Lennard-Jones:
       sigma: 1
       epsilon: 5
+  temperature_init: 1
+  n_thermostat: 10
 
 scene:
   particles:

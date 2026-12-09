@@ -31,3 +31,25 @@ inline std::array<double, 3> maxwellBoltzmannDistributedVelocity(double averageV
     }
     return randomVelocity;
 }
+
+/**
+ * Generate a random force vector according to the Maxwell-Boltzmann distribution, with a given average force.
+ *
+ * @param average_force The average force of the brownian motion for the system.
+ * @param dimensions Number of dimensions for which the force vector shall be generated. Set this to 2 or 3.
+ * @return Array containing the generated force vector.
+ */
+inline std::array<double, 3> maxwellBoltzmannDistributedForce(double average_force, size_t dimensions) {
+    // we use a constant seed for repeatability.
+    // random engine needs static lifetime otherwise it would be recreated for every call.
+    static std::default_random_engine randomEngine(42);
+
+    // when adding independent normally distributed values to all force components
+    // the force change is maxwell boltzmann distributed
+    std::normal_distribution<double> normalDistribution{0, 1};
+    std::array<double, 3> randomForce{};
+    for (size_t i = 0; i < dimensions; ++i) {
+        randomForce[i] = average_force * normalDistribution(randomEngine);
+    }
+    return randomForce;
+}

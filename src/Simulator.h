@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "ParticleContainer/ParticleContainer.h"
+#include "Temperature/Thermostat.h"
 #include "forces/PairwiseForce.h"
 #include "io/output/OutputWriter.h"
 
@@ -46,6 +47,11 @@ class Simulator {
     std::vector<std::unique_ptr<io::OutputWriter>> output_writers;
 
     /**
+     * Thermostat, which regulates the temperature during simulation
+     */
+    Thermostat thermostat;
+
+    /**
      * calculate the position for all particles and update it in place
      */
     void updateX() const;
@@ -64,10 +70,11 @@ class Simulator {
      * @param t_end End time of the Simulation which starts at time = 0
      * @param parallel_execution_arg Activates parallel calculation of the forces if enabled
      * @param output_writers List of output writers to be invoked during the simulation
+     * @param thermostat Thermostat, which regulates the temperature during simulation
      */
     Simulator(ParticleContainer &particles, std::unique_ptr<forces::PairwiseForce> pairwise_force, double delta_t,
               double t_end, bool parallel_execution_arg [[maybe_unused]],
-              std::vector<std::unique_ptr<io::OutputWriter>> output_writers);
+              std::vector<std::unique_ptr<io::OutputWriter>> output_writers, const Thermostat &thermostat);
 
     /**
      * Runs the entire Simulation loop from t_start = 0 to t_end at steps of delta_t.
@@ -75,5 +82,5 @@ class Simulator {
      * Important: this method should only be called ONCE as it changes the state of the particles, so two calls of the
      * Simulation are NOT the same simulation!
      */
-    void runSimulation() const;
+    void runSimulation();
 };
