@@ -21,7 +21,7 @@ constexpr std::array<std::array<BoundaryCondition, 2>, 3> boundary_conditions{
 // We select an inner cell, a boundary cell and a halo cell and convert them first from position to index, check if the
 // isHalo Function works and then back to a position again to make sure the conversions are inverse of each other.
 TEST(LinkedCellTest, cellIndexConversion) {
-    const InspectableLinkedCellsContainer container_3d({0, 0, 0}, {9, 9, 9}, boundary_conditions, true, 3.0, 1.0);
+    const InspectableLinkedCellsContainer container_3d({0, 0, 0}, {9, 9, 9}, boundary_conditions, true, 3.0);
 
     // boundary cell
     EXPECT_EQ(container_3d.cellPositionToIndex({1, 1, 1}), 62);
@@ -49,7 +49,7 @@ TEST(LinkedCellTest, cellIndexConversion) {
 // correctly and that both inner, boundary and halo cells are assigned against what would be expected.
 // Importantly we also check the corner cases so that a corner / edge cell is part of multiple boundaries / halos.
 TEST(LinkedCellTest, setup2D) {
-    const InspectableLinkedCellsContainer container({0, 0, 0}, {9, 6, 1}, boundary_conditions, false, 3.0, 1.0);
+    const InspectableLinkedCellsContainer container({0, 0, 0}, {9, 6, 1}, boundary_conditions, false, 3.0);
 
     EXPECT_EQ(container.cell_counts, (std::array<int, 3>{5, 4, 1}));
     EXPECT_EQ(container.forward_stencil, (std::vector<std::size_t>{1, 4, 5, 6}));
@@ -76,7 +76,7 @@ TEST(LinkedCellTest, setup2D) {
 // In particular this test checks that the domain gets divided correctly into cells, that the forward stencil is built
 // correctly.
 TEST(LinkedCellTest, setup3D) {
-    const InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, boundary_conditions, true, 3.0, 1.0);
+    const InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, boundary_conditions, true, 3.0);
 
     // cutoff fits twice in the domain and we add one cell above and below for each halo
     EXPECT_EQ(container.cell_counts, (std::array<int, 3>{4, 4, 4}));
@@ -88,7 +88,7 @@ TEST(LinkedCellTest, setup3D) {
 // still cover all of the domain and nothing more.
 TEST(LinkedCellTest, cellSizeScaling) {
     constexpr std::array<double, 3> domain{10, 7, 3};
-    const InspectableLinkedCellsContainer container({0, 0, 0}, domain, boundary_conditions, true, 3.0, 1.0);
+    const InspectableLinkedCellsContainer container({0, 0, 0}, domain, boundary_conditions, true, 3.0);
 
     // const int inner_count = std::max(static_cast<int>(domain_dimensions[i] / r_cutoff), 1);
     // cell_dimensions[i] = domain_dimensions[i] / inner_count;
@@ -111,7 +111,7 @@ TEST(LinkedCellTest, cellSizeScaling) {
 // indices of particles that came after the erased one could now point to the wrong particles. This meant we would
 // delete particles we didn't actually mean to.
 TEST(LinkedCellTest, deleteParticles) {
-    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, boundary_conditions, true, 3.0, 1.0);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, boundary_conditions, true, 3.0);
 
     // 10 test particles each with their own type so we can tell apart which one was deleted
     for (int i = 0; i < 10; ++i) {

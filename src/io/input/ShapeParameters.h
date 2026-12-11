@@ -36,6 +36,16 @@ struct ShapeParameters {
     double particle_mass = 1;
 
     /**
+     * Lennard-Jones sigma parameter for the particles
+     */
+    double sigma = 1;
+
+    /**
+     * Lennard-Jones epsilon parameter for the particles
+     */
+    double epsilon = 5;
+
+    /**
      * type of each particle
      */
     int type = 0;

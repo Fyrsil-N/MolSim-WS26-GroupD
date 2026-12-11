@@ -77,8 +77,9 @@ class Simulator {
      * @param output_writers List of output writers to be invoked during the simulation
      * @param thermostat Thermostat, which regulates the temperature during simulation
      */
-    Simulator(ParticleContainer &particles, std::unique_ptr<forces::PairwiseForce> pairwise_force, std::unique_ptr<forces::ForceField> force_field,
-              double delta_t, double t_end, bool parallel_execution_arg [[maybe_unused]],
+    Simulator(ParticleContainer &particles, std::unique_ptr<forces::PairwiseForce> pairwise_force,
+              std::unique_ptr<forces::ForceField> force_field, double delta_t, double t_end,
+              bool parallel_execution_arg [[maybe_unused]],
               std::vector<std::unique_ptr<io::OutputWriter>> output_writers, const Thermostat &thermostat);
 
     /**

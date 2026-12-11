@@ -14,8 +14,6 @@ simulation:
       z: [ outflow, outflow ]
   pair_force:
     Lennard-Jones:
-      sigma: 1.2
-      epsilon: 2.5
       cutoff: 3.0
   temperature_init: 1
   n_thermostat: 10
@@ -34,6 +32,7 @@ scene:
       velocity: [ -100, 0, 0 ]
       mass: 1
       type: 1
+      sigma: 2.5
 
   ellipsoids:
     - anchor_point: [ 0, -80, 0 ]
@@ -42,3 +41,4 @@ scene:
       spacing: 1.1225
       mass: 1
       type: 4
+      epsilon: 3.0

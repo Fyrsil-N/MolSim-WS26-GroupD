@@ -26,4 +26,4 @@ class ForceField {
     virtual std::array<double, 3> calculateForce(ConstParticleHandle p) const = 0;
 };
 
-} // namespace forces
+}  // namespace forces

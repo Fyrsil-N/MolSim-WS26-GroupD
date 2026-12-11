@@ -17,8 +17,6 @@ simulation:
       z: [ outflow, outflow ] # only allowed if 3d = true
   pair_force:
     Lennard-Jones:
-      sigma: 1
-      epsilon: 5
       # !!! if no cutoff is given the simulator will use the slower DirectSumContainer
       cutoff: 3
 # Can also be:
@@ -34,22 +32,30 @@ scene: # at least one shape is required (so the simulation isn't empty and makes
       spacing: 1.1225
       mass: 1
       type: 0
+      sigma: 1
+      epsilon: 5
 
   particles:
     - anchor_point: [ 20, 0, 0 ]
       velocity: [ -100, 0, 0 ]
       mass: 1
       type: 1
+      sigma: 1
+      epsilon: 5
 
     - anchor_point: [ -40, 0, 0 ]
       velocity: [ 100, 0, 0 ]
       mass: 1
       type: 2
+      sigma: 1
+      epsilon: 5
 
     - anchor_point: [ 0, 60, 0 ]
       velocity: [ 0, -100, 0 ]
       mass: 1
       type: 3
+      sigma: 1
+      epsilon: 5
 
   ellipsoids:
     - anchor_point: [ 0, -80, 0 ]
@@ -58,6 +64,8 @@ scene: # at least one shape is required (so the simulation isn't empty and makes
       spacing: 1.1225
       mass: 1
       type: 4
+      sigma: 1
+      epsilon: 5
 
     - anchor_point: [ 0, 0, 100 ]
       dimensions: [ 3, 3, 7 ]
@@ -65,6 +73,8 @@ scene: # at least one shape is required (so the simulation isn't empty and makes
       spacing: 1.1225
       mass: 1
       type: 5
+      sigma: 1
+      epsilon: 5
 
     - anchor_point: [ 0, 0, -120 ]
       dimensions: [ 3, 3, 10 ]
@@ -72,3 +82,5 @@ scene: # at least one shape is required (so the simulation isn't empty and makes
       spacing: 1.1225
       mass: 1
       type: 6
+      sigma: 1
+      epsilon: 5

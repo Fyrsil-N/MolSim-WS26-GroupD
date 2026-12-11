@@ -33,8 +33,6 @@ SimulationParameters makeDummyParams() {
     params.domain_dimensions = {-1, -1, -1};
     params.boundary_conditions = {{{OUTFLOW, OUTFLOW}, {OUTFLOW, OUTFLOW}, {REFLECTING, REFLECTING}}};
     params.pair_force = GRAVITY;
-    params.sigma = -1;
-    params.epsilon = -1;
     return params;
 }
 }  // namespace
@@ -70,8 +68,6 @@ TEST(YamlReaderTest, readInSimulation) {
     EXPECT_EQ(params.boundary_conditions.at(2), (std::array{OUTFLOW, OUTFLOW}));
 
     EXPECT_EQ(params.pair_force, LENNARD_JONES);
-    EXPECT_DOUBLE_EQ(params.sigma, 1.2);
-    EXPECT_DOUBLE_EQ(params.epsilon, 2.5);
     EXPECT_DOUBLE_EQ(params.r_cutoff, 3.0);
 }
 
@@ -90,8 +86,6 @@ TEST(YamlReaderTest, readInSimulationOptionals) {
     EXPECT_EQ(params.boundary_conditions.at(0), (std::array{REFLECTING, REFLECTING}));
     EXPECT_EQ(params.boundary_conditions.at(1), (std::array{OUTFLOW, REFLECTING}));
     EXPECT_EQ(params.pair_force, LENNARD_JONES);
-    EXPECT_DOUBLE_EQ(params.sigma, 1);
-    EXPECT_DOUBLE_EQ(params.epsilon, 5);
 
     // fallback default values
     EXPECT_EQ(params.output_file_basename, "MD_output");

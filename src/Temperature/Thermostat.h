@@ -22,7 +22,8 @@ class Thermostat {
     bool third_dim;
 
     /**
-     * Activates gradual velocity adjustment based on the formular (sqrt(temp_target/temp_current), is turned off by default
+     * Activates gradual velocity adjustment based on the formular (sqrt(temp_target/temp_current), is turned off by
+     * default
      */
     bool gradual_velocity_scaling;
 
@@ -64,15 +65,28 @@ class Thermostat {
      * Generates a thermostat based on given parameters.
      * @param data A reference to the AoS of the particles for fast velocity adjustments
      * @param third_dim Defines, if the thermostat needs to respect the third dimension
-     * @param gradual_velocity_scaling Activates gradual velocity adjustment based on the formular (sqrt(temperature_target/temperature_current), is turned off by default
-     * @param temperature_init Initial temperature of the system, which is applied by the thermostat immediately after simulation start
+     * @param gradual_velocity_scaling Activates gradual velocity adjustment based on the formular
+     * (sqrt(temperature_target/temperature_current), is turned off by default
+     * @param temperature_init Initial temperature of the system, which is applied by the thermostat immediately after
+     * simulation start
      * @param n_thermostat n-th iteration step, at which the thermostat should be active
-     * @param temperature_target The temperature, the thermostat should aim for, is set to temperature_init, if not defined
-     * @param temperature_delta The step-width, at which the thermostat is allowed to change the temperature, is infinity, if not set
+     * @param temperature_target The temperature, the thermostat should aim for, is set to temperature_init, if not
+     * defined
+     * @param temperature_delta The step-width, at which the thermostat is allowed to change the temperature, is
+     * infinity, if not set
      * @param thermostat_active Turns thermostat on/off, normally on
      */
-    explicit Thermostat(ParticleData &data, const bool third_dim, const bool gradual_velocity_scaling, const double temperature_init, const int n_thermostat, const double temperature_target, const double temperature_delta, const bool thermostat_active)
-        : data(data), third_dim(third_dim), gradual_velocity_scaling(gradual_velocity_scaling), temperature_init(temperature_init), n_thermostat(n_thermostat), temperature_target(temperature_target), temperature_delta(temperature_delta), thermostat_active(thermostat_active) {
+    explicit Thermostat(ParticleData &data, const bool third_dim, const bool gradual_velocity_scaling,
+                        const double temperature_init, const int n_thermostat, const double temperature_target,
+                        const double temperature_delta, const bool thermostat_active)
+        : data(data),
+          third_dim(third_dim),
+          gradual_velocity_scaling(gradual_velocity_scaling),
+          temperature_init(temperature_init),
+          n_thermostat(n_thermostat),
+          temperature_target(temperature_target),
+          temperature_delta(temperature_delta),
+          thermostat_active(thermostat_active) {
         if (temperature_init < 0 || temperature_target < 0 || temperature_delta < 0) {
             spdlog::error("Negative Temperature Values are not allowed (This simulation works unitless)");
             exit(1);
@@ -80,14 +94,16 @@ class Thermostat {
     }
 
     /**
-     * Applies the velocity scaling on all particles within the given range based on current temp / target temp / dimension / temperature delta / gradual scaling setting
+     * Applies the velocity scaling on all particles within the given range based on current temp / target temp /
+     * dimension / temperature delta / gradual scaling setting
      * @param start_index Particle index, from which (inclusive) the velocity should be adjusted
      * @param end_index Particle index, to which (exclusive) the velocity should be adjusted
      */
     void applyVelocityScaling(const size_t &start_index, const size_t &end_index) const;
 
     /**
-     * Applies a brownian force on all particles within the given range based on the Normal distributed around sqrt(temperature_init/mass_i)
+     * Applies a brownian force on all particles within the given range based on the Normal distributed around
+     * sqrt(temperature_init/mass_i)
      * @param start_index Particle index, from which (inclusive) the brownian force should be applied
      * @param end_index Particle index, to which (exclusive) the brownian force should be applied
      */

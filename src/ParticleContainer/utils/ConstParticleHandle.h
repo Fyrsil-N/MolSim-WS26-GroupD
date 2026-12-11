@@ -113,6 +113,18 @@ class ConstParticleHandle {
      */
     int getType() const { return const_data->types[index]; }
 
+    /**
+     * Get the Lennard Jones sigma parameter
+     * @return sigma
+     */
+    double getSigma() const { return const_data->sigma[index]; }
+
+    /**
+     * Get the Lennard Jones epsilon parameter
+     * @return epsilon
+     */
+    double getSqrtEpsilon() const { return const_data->sqrt_epsilon[index]; }
+
     friend class ConstParticleIterator;
     friend class ParticleContainer;
 };

@@ -88,9 +88,11 @@ class ParticleContainer {
      * @param v_arg initial velocity in 3D space
      * @param m_arg weight of the particle
      * @param type field to distinguish between different particle types
+     * @param sigma Lennard Jones sigma parameter
+     * @param epsilon Lennard Jones epsilon parameter
      */
-    void emplaceBack(const std::array<double, 3> &x_arg, const std::array<double, 3> &v_arg, double m_arg,
-                     int type = 0);
+    void emplaceBack(const std::array<double, 3> &x_arg, const std::array<double, 3> &v_arg, double m_arg, int type = 0,
+                     double sigma = 1, double epsilon = 5);
 
     /**
      * @return Number of particles in the Container
@@ -147,5 +149,5 @@ class ParticleContainer {
      * Getter for the AoS of the particles (used for e.g. the thermostat)
      * @return reference to the AoS of the particles
      */
-    ParticleData* getParticleData() { return &data; }
+    ParticleData *getParticleData() { return &data; }
 };

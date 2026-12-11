@@ -116,16 +116,6 @@ struct SimulationParameters {
     double gravity_field = 0;
 
     /**
-     * sigma parameter for the lennard jones force
-     */
-    double sigma = 1;
-
-    /**
-     * epsilon parameter for the lennard jones force
-     */
-    double epsilon = 5;
-
-    /**
      * Temperature, which should hold for the start of the simulation
      */
     double temperature_init;
@@ -136,7 +126,8 @@ struct SimulationParameters {
     int n_thermostat;
 
     /**
-     * The target temperature, to which the thermostat should adjust the average temperature, is equal to temperature_init if not set
+     * The target temperature, to which the thermostat should adjust the average temperature, is equal to
+     * temperature_init if not set
      */
     double temperature_target;
 

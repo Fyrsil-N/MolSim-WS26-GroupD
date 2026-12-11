@@ -49,7 +49,7 @@ void VTKWriter::onStep(const ParticleContainer &particles, int iteration, double
     type_array->SetNumberOfComponents(1);
 
     for (auto &p : particles) {
-        //Building the output arrays due to the new SoA structure
+        // Building the output arrays due to the new SoA structure
         std::array<double, 3> tmp_position = {p.getPX(), p.getPY(), p.getPZ()};
         std::array<double, 3> tmp_velocities = {p.getVX(), p.getVY(), p.getVZ()};
         std::array<double, 3> tmp_forces = {p.getFX(), p.getFY(), p.getFZ()};

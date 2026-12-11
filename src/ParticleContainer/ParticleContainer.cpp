@@ -55,7 +55,6 @@ void ParticleContainer::erase(long index) {
     data.p_y.erase(data.p_y.begin() + index);
     data.p_z.erase(data.p_z.begin() + index);
 
-
     data.v_x.erase(data.v_x.begin() + index);
     data.v_y.erase(data.v_y.begin() + index);
     data.v_z.erase(data.v_z.begin() + index);
@@ -85,7 +84,7 @@ void ParticleContainer::deleteParticles(std::vector<size_t> &to_delete) {
 }
 
 void ParticleContainer::emplaceBack(const std::array<double, 3> &x_arg, const std::array<double, 3> &v_arg,
-                                    double m_arg, int type) {
+                                    double m_arg, int type, const double sigma, const double epsilon) {
     data.p_x.emplace_back(x_arg.at(0));
     data.p_y.emplace_back(x_arg.at(1));
     data.p_z.emplace_back(x_arg.at(2));
@@ -104,6 +103,9 @@ void ParticleContainer::emplaceBack(const std::array<double, 3> &x_arg, const st
 
     data.masses.emplace_back(m_arg);
     data.types.emplace_back(type);
+
+    data.sigma.emplace_back(sigma);
+    data.sqrt_epsilon.emplace_back(sqrt(epsilon));
 }
 
 std::size_t ParticleContainer::size() const {

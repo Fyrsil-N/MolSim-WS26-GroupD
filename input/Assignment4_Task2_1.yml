@@ -1,0 +1,41 @@
+simulation:
+  delta_t: 0.0005
+  end_t: 25
+  out_interval: 50
+  basename: "Fluid_Mix"
+  3d: false
+  domain:
+    anchor_point: [ 0, 0, 0 ]
+    dimensions: [ 63, 36, 1 ]
+    boundaries:
+      x: [ reflecting, reflecting ]
+      y: [ reflecting, reflecting ]
+  pair_force:
+    Lennard-Jones:
+      cutoff: 2.5
+  gravity_field: -12.44
+
+  temperature_init: 40
+  temperature_target: 25
+  n_thermostat: 1000
+  gradual_velocity_scaling: true
+
+scene: # at least one shape is required (so the simulation isn't empty and makes sense to run)
+  cuboids:
+    - anchor_point: [ 0.6, 2, 0 ]
+      dimensions: [ 50, 14, 1 ]
+      velocity: [ 0, 0, 0 ]
+      spacing: 1.2
+      mass: 1
+      type: 10000
+      sigma: 1
+      epsilon: 1
+
+    - anchor_point: [ 0.6, 19, 0 ]
+      dimensions: [ 50, 14, 1 ]
+      velocity: [ 0, 0, 0 ]
+      spacing: 1.2
+      mass: 2
+      type: 9412
+      sigma: 0.9412
+      epsilon: 1

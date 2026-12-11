@@ -13,26 +13,19 @@ namespace forces {
  */
 class LennardJones : public PairwiseForce {
    protected:
-    double sigma_sq;
-    double epsilon;
     double cutoff = -1;
 
    public:
     /**
-     * Constructor allowing force parameterization
-     * @param sigma Distance where LJ(sigma) = 0
-     * @param epsilon Depth of potential well
+     * Constructor allowing cutoff parameterization
      * @param cutoff Distance cutoff for the calculation
      */
-    LennardJones(const double sigma, const double epsilon, const double cutoff)
-        : sigma_sq(sigma * sigma), epsilon(epsilon), cutoff(cutoff) {}
+    LennardJones(const double cutoff) : cutoff(cutoff) {}
 
     /**
-     * Constructor allowing force parameterization
-     * @param sigma Distance where LJ(sigma) = 0
-     * @param epsilon Depth of potential well
+     * Default constructor
      */
-    LennardJones(const double sigma, const double epsilon) : sigma_sq(sigma * sigma), epsilon(epsilon) {}
+    LennardJones() = default;
 
     /**
      * Compute the Lennard-Jones force on p1 exerted by p2.
@@ -51,8 +44,12 @@ class LennardJones : public PairwiseForce {
             return {0, 0, 0};
         }
 
+        // Lorentz-Berthelot mixing
+        const double sigma = (p1.getSigma() + p2.getSigma()) / 2;
+        const double epsilon = p1.getSqrtEpsilon() * p2.getSqrtEpsilon();
+
         // power calls are expensive so use simple multiplication instead
-        const double sigma2_over_r2 = sigma_sq * (1 / r2);
+        const double sigma2_over_r2 = sigma * sigma * (1 / r2);
         const double sigma6_over_r6 = sigma2_over_r2 * sigma2_over_r2 * sigma2_over_r2;
 
         return 24 * epsilon * (1 / r2) * (sigma6_over_r6 - 2 * sigma6_over_r6 * sigma6_over_r6) * diff;

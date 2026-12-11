@@ -27,12 +27,13 @@ namespace testHelpers {
  * @param positions positions of the particles in insertion order
  * @return container holding the particles
  */
-inline DirectSumContainer makeParticles(std::initializer_list<std::array<double, 3>> positions) {
+inline DirectSumContainer makeParticles(std::initializer_list<std::array<double, 3>> positions, double sigma = 1,
+                                        double epsilon = 5) {
     DirectSumContainer container;
     container.reserve(positions.size());
     int type = 0;
     for (const auto &position : positions) {
-        container.emplaceBack(position, {0.0, 0.0, 0.0}, 1.0, type++);
+        container.emplaceBack(position, {0.0, 0.0, 0.0}, 1.0, type++, sigma, epsilon);
     }
     return container;
 }

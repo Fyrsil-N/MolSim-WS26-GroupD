@@ -31,7 +31,7 @@ constexpr double reflective_force = 120.0;
 TEST(OutflowTest, deletionOfParticlesInHalo) {
     // every axis goes from 0 to 6 with a cutoff size 3 so two inner cells
     // the halo then goes from -3 to 0 and from 6 to 9 so one more cell around the domain
-    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, outflow, true, 3.0, 1.0);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 6}, outflow, true, 3.0);
 
     // Building a cuboid from -4 to 9 on every axis lets us test a particles in every possible cell and beyond the halo.
     // We then expect the outflow to cut this down to the 0 to 6 cube again.
@@ -51,7 +51,7 @@ TEST(OutflowTest, deletionOfParticlesInHalo) {
     }
     ASSERT_EQ(particles_inside.size(), 6 * 6 * 6);
 
-    container.applyBoundaryConditions(*std::make_unique<forces::LennardJones>(1, 5, 3));
+    container.applyBoundaryConditions(*std::make_unique<forces::LennardJones>(3));
 
     std::set<int> particles_remaining;
     for (std::size_t i = 0; i < container.size(); ++i) {
@@ -68,7 +68,7 @@ TEST(OutflowTest, deletionOfParticlesInHalo) {
 // the halo as well so if they already have to be empty at that point.
 TEST(OutflowTest, deletionBeforeForceUpdate) {
     // the upper halo only because the forward stencil problem only happens there.
-    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 1}, outflow, false, 3.0, 1.0);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {6, 6, 1}, outflow, false, 3.0);
 
     // one particle in the domain one in the halo
     container.emplaceBack({5.5, 3.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, 0);
@@ -90,12 +90,12 @@ TEST(OutflowTest, deletionBeforeForceUpdate) {
 // particles are repelled at a right angle from the boundary. This ensures the reflection works and that the ghost
 // particle only has an effect on the single particle not on surrounding ones as well.
 TEST(ReflectiveBoundariesTest, reflectionFromGhostParticle) {
-    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0, 1.0);
-    const forces::LennardJones force(1, 5, 3);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0);
+    const forces::LennardJones force(3);
 
     // a line of particles along the lower y boundary
     for (int i = 0; i < 5; ++i) {
-        container.emplaceBack({1.5 * (i + 1), 0.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, i);
+        container.emplaceBack({1.5 * (i + 1), 0.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, i, 1, 5);
     }
 
     container.applyBoundaryConditions(force);
@@ -105,7 +105,7 @@ TEST(ReflectiveBoundariesTest, reflectionFromGhostParticle) {
     // check the force direction and size
     for (std::size_t i = 0; i < container.size(); ++i) {
         EXPECT_EQ(container.getConstHandle(i).getFX(), 0.0);
-        EXPECT_EQ(container.getConstHandle(i).getFY(), reflective_force);
+        EXPECT_DOUBLE_EQ(container.getConstHandle(i).getFY(), reflective_force);
         EXPECT_EQ(container.getConstHandle(i).getFZ(), 0.0);
     }
 }
@@ -115,12 +115,12 @@ TEST(ReflectiveBoundariesTest, reflectionFromGhostParticle) {
 // should not have any force at all. The boundary shouldn't repel here and should never attract and
 // applyBoundaryCondition shouldn't calculate any other forces.
 TEST(ReflectiveBoundariesTest, noAttractionToGhostParticle) {
-    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0, 1.0);
-    const forces::LennardJones force(1, 5, 3);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0);
+    const forces::LennardJones force(3);
 
     // a line of particles along the lower y boundary ( in the cutoff but not in the repulsive range of LJ)
     for (int i = 0; i < 5; ++i) {
-        container.emplaceBack({1.5 * (i + 1), 1.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i);
+        container.emplaceBack({1.5 * (i + 1), 1.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i, 1, 5);
     }
 
     container.applyBoundaryConditions(force);
@@ -139,16 +139,16 @@ TEST(ReflectiveBoundariesTest, noAttractionToGhostParticle) {
 // the boundaries in a corner of the domain and make sure the repulsive force points directly to the center of the
 // domain.
 TEST(ReflectiveBoundariesTest, reflectionFromMultipleDirections) {
-    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 9}, reflecting, true, 3.0, 1.0);
-    const forces::LennardJones force(1, 5, 3);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 9}, reflecting, true, 3.0);
+    const forces::LennardJones force(3);
 
     // lower domain corner
-    container.emplaceBack({0.5, 0.5, 0.5}, {0.0, 0.0, 0.0}, 1.0, 0);
+    container.emplaceBack({0.5, 0.5, 0.5}, {0.0, 0.0, 0.0}, 1.0, 0, 1, 5);
 
     container.applyBoundaryConditions(force);
 
     // each boundary should push with the same force
-    EXPECT_EQ(container.getConstHandle(0).getFX(), reflective_force);
-    EXPECT_EQ(container.getConstHandle(0).getFY(), reflective_force);
-    EXPECT_EQ(container.getConstHandle(0).getFZ(), reflective_force);
+    EXPECT_DOUBLE_EQ(container.getConstHandle(0).getFX(), reflective_force);
+    EXPECT_DOUBLE_EQ(container.getConstHandle(0).getFY(), reflective_force);
+    EXPECT_DOUBLE_EQ(container.getConstHandle(0).getFZ(), reflective_force);
 }

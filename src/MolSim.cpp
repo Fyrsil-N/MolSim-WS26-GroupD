@@ -86,9 +86,9 @@ int main(int argc, char *argv[]) {
         // read in the particles into the container
         std::unique_ptr<ParticleContainer> container;
         if (params->r_cutoff > 0) {
-            container = std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions,
-                                                              params->boundary_conditions, params->third_dim,
-                                                              params->r_cutoff, params->sigma);
+            container =
+                std::make_unique<LinkedCellContainer>(params->domain_anchor, params->domain_dimensions,
+                                                      params->boundary_conditions, params->third_dim, params->r_cutoff);
             spdlog::info(
                 "Using the faster linked cell algorithm. To change set the cutoff radius to a negative value.");
         } else {
@@ -105,7 +105,7 @@ int main(int argc, char *argv[]) {
         std::unique_ptr<forces::PairwiseForce> force;
         switch (params->pair_force) {
             case LENNARD_JONES:
-                force = std::make_unique<forces::LennardJones>(params->sigma, params->epsilon, params->r_cutoff);
+                force = std::make_unique<forces::LennardJones>(params->r_cutoff);
                 break;
             case GRAVITY:
                 force = std::make_unique<forces::Gravity>();
@@ -122,14 +122,17 @@ int main(int argc, char *argv[]) {
             spdlog::set_level(spdlog::level::off);
         }
 
-        //Claim a reference to the SoA of the particles, since the thermostat needs to perform a lot of operations on it
+        // Claim a reference to the SoA of the particles, since the thermostat needs to perform a lot of operations on
+        // it
         ParticleData *thermostat_particle_data = container->getParticleData();
 
-        //Create the thermostat to pass it on to the Simulator
-        auto thermostat = Thermostat(*thermostat_particle_data, params->third_dim, params->gradual_velocity_scaling, params->temperature_init, params->n_thermostat, params->temperature_target, params->temperature_delta, params->thermostat_active);
+        // Create the thermostat to pass it on to the Simulator
+        auto thermostat = Thermostat(*thermostat_particle_data, params->third_dim, params->gradual_velocity_scaling,
+                                     params->temperature_init, params->n_thermostat, params->temperature_target,
+                                     params->temperature_delta, params->thermostat_active);
 
         // instantiate and start the Simulator
-        Simulator simulator{*container, std::move(force), std::move(grav), params->delta_t,
+        Simulator simulator{*container,    std::move(force),    std::move(grav),           params->delta_t,
                             params->t_end, params->omp_enabled, std::move(output_writers), thermostat};
         spdlog::info("Hello from MolSim for PSE! Simulating for {0:d} iterations...",
                      static_cast<int>(params->t_end / params->delta_t));

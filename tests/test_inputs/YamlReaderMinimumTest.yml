@@ -10,8 +10,7 @@ simulation:
       y: [ outflow, reflecting ]
   pair_force:
     Lennard-Jones:
-      sigma: 1
-      epsilon: 5
+      cutoff: -1
   temperature_init: 1
   n_thermostat: 10
 

@@ -19,9 +19,8 @@ void ParticleGenerator::generateCuboid(const ShapeParameters &params, ParticleCo
                                   params.anchor_point.at(1) + static_cast<double>(y) * params.spacing,
                                   params.anchor_point.at(2) + static_cast<double>(z) * params.spacing};
 
-                particles.emplaceBack(pos,
-                                      params.velocity,
-                                      params.particle_mass, params.type);
+                particles.emplaceBack(pos, params.velocity, params.particle_mass, params.type, params.sigma,
+                                      params.epsilon);
             }
         }
     }
@@ -32,9 +31,8 @@ void ParticleGenerator::generateCuboid(const ShapeParameters &params, ParticleCo
 }
 
 void ParticleGenerator::generateParticle(const ShapeParameters &params, ParticleContainer &particles) {
-    particles.emplaceBack(params.anchor_point,
-                          params.velocity,
-                          params.particle_mass, params.type);
+    particles.emplaceBack(params.anchor_point, params.velocity, params.particle_mass, params.type, params.sigma,
+                          params.epsilon);
 }
 
 void ParticleGenerator::generateEllipsoid(const ShapeParameters &params, ParticleContainer &particles,
@@ -67,9 +65,8 @@ void ParticleGenerator::generateEllipsoid(const ShapeParameters &params, Particl
                         third_dim ? params.anchor_point.at(2) + z_sign * (static_cast<double>(z) + 0.5) * params.spacing
                                   : 0;
 
-                    particles.emplaceBack(pos,
-                                          params.velocity,
-                                          params.particle_mass, params.type);
+                    particles.emplaceBack(pos, params.velocity, params.particle_mass, params.type, params.sigma,
+                                          params.epsilon);
                 }
             }
         }

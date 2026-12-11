@@ -18,15 +18,9 @@ namespace {
 // Expose the memory address of the data so that we can check for relocations later on
 class InspectableContainer : public DirectSumContainer {
    public:
-    const void *positionXAddress() const {
-        return data.p_x.data();
-    }
-    const void *positionYAddress() const {
-        return data.p_y.data();
-    }
-    const void *positionZAddress() const {
-        return data.p_z.data();
-    }
+    const void *positionXAddress() const { return data.p_x.data(); }
+    const void *positionYAddress() const { return data.p_y.data(); }
+    const void *positionZAddress() const { return data.p_z.data(); }
 };
 
 class DirectSumTest : public testing::Test {
@@ -68,7 +62,8 @@ TEST_F(DirectSumTest, reserve) {
     // reserve space for 10 additional particles
     container.reserve(container.size() + 10);
 
-    const std::array<const void *, 3> positions_address = {container.positionXAddress(), container.positionYAddress(), container.positionZAddress()};
+    const std::array<const void *, 3> positions_address = {container.positionXAddress(), container.positionYAddress(),
+                                                           container.positionZAddress()};
 
     // fill the container with 10 particles indexed using their type
     for (int i = 10; i < 20; i++) {

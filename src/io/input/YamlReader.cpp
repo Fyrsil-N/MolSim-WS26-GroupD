@@ -241,25 +241,13 @@ void parsePairwiseForce(Section &simulation, SimulationParameters &params) {
     Section lennard_jones_section = force_section.section("Lennard-Jones");
 
     params.pair_force = LENNARD_JONES;
-    params.sigma = lennard_jones_section.required<double>("sigma");
-    params.epsilon = lennard_jones_section.required<double>("epsilon");
     params.r_cutoff = lennard_jones_section.optional<double>("cutoff", -1);
 
     lennard_jones_section.finish();
     force_section.finish();
 
-    // value validation
-    if (params.sigma <= 0) {
-        lennard_jones_section.fail("Sigma is expected to be a strictly positive number");
-    }
-    if (params.epsilon <= 0) {
-        lennard_jones_section.fail("Epsilon is expected to be a strictly positive number");
-    }
     if (params.r_cutoff <= 0) {
         spdlog::info("The cutoff radius is disabled.");
-    } else if (params.r_cutoff <= 2 * params.sigma) {
-        spdlog::warn(
-            "The cutoff radius is set to a very small value so Lennard Jones Forces will probably not act as intended");
     }
 }
 
@@ -331,6 +319,9 @@ ShapeParameters parseShapeParams(Section &shape, const bool multiple_particles, 
     params.anchor_point = shape.required<std::array<double, 3>>("anchor_point");
     params.velocity = shape.required<std::array<double, 3>>("velocity");
     params.particle_mass = shape.required<double>("mass");
+
+    params.sigma = shape.optional<double>("sigma", 1);
+    params.epsilon = shape.optional<double>("epsilon", 5);
     params.type = shape.optional<int>("type", 0);
 
     // particle dims and spacing only make sense for cuboids or ellipsoids etc.
@@ -353,6 +344,13 @@ ShapeParameters parseShapeParams(Section &shape, const bool multiple_particles, 
     }
     if (params.spacing <= 0) {
         shape.fail("spacing is expected to be a strictly positive number");
+    }
+    // value validation
+    if (params.sigma <= 0) {
+        shape.fail("Sigma is expected to be a strictly positive number");
+    }
+    if (params.epsilon <= 0) {
+        shape.fail("Epsilon is expected to be a strictly positive number");
     }
 
     return params;
@@ -380,7 +378,8 @@ void YamlReader::readInSimulation(SimulationParameters &params) {
     params.temperature_init = simulation.required<double>("temperature_init");
     params.temperature_target = simulation.optional<double>("temperature_target", params.temperature_init);
     params.n_thermostat = simulation.required<int>("n_thermostat");
-    params.temperature_delta = simulation.optional<double>("temperature_delta", std::numeric_limits<double>::infinity());
+    params.temperature_delta =
+        simulation.optional<double>("temperature_delta", std::numeric_limits<double>::infinity());
     params.gradual_velocity_scaling = simulation.optional<bool>("gradual_velocity_scaling", false);
     params.thermostat_active = simulation.optional<bool>("thermostat_active", true);
     // has to be read before the domain

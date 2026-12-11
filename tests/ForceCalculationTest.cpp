@@ -21,7 +21,7 @@ TEST(LennardJonesTest, calculateForce) {
     auto p1 = container.getHandle(0);
     auto p2 = container.getHandle(1);
 
-    auto lennard_jones = forces::LennardJones(1, 5);
+    auto lennard_jones = forces::LennardJones();
 
     // repulsion at 1.0 (p1 is pushed away form p2), stable at 2^(1/6), attraction at 2.0
     const std::array<double, 3> distances = {1.0, pow(2, (1. / 6.)), 2.0};
@@ -31,8 +31,10 @@ TEST(LennardJonesTest, calculateForce) {
         p2.setPY(0.0);
         p2.setPZ(0.0);
 
-        const auto force1 = lennard_jones.calculateForce(p1, p2);
-        const auto force2 = lennard_jones.calculateForce(p2, p1);
+        const auto force1 =
+            lennard_jones.calculateForce(static_cast<ConstParticleHandle>(p1), static_cast<ConstParticleHandle>(p2));
+        const auto force2 =
+            lennard_jones.calculateForce(static_cast<ConstParticleHandle>(p2), static_cast<ConstParticleHandle>(p1));
 
         // test antisymmetry
         for (std::size_t j = 0; j < force1.size(); j++) {
@@ -56,8 +58,10 @@ TEST(LennardJonesTest, calculateForce2) {
     auto p1 = container.getHandle(0);
     auto p2 = container.getHandle(1);
 
-    const auto force1 = forces::LennardJones(1, 5).calculateForce(p1, p2);
-    const auto force2 = forces::LennardJones(1, 5).calculateForce(p2, p1);
+    const auto force1 = forces::LennardJones().calculateForce(static_cast<ConstParticleHandle>(p1),
+                                                              static_cast<ConstParticleHandle>(p2));
+    const auto force2 = forces::LennardJones().calculateForce(static_cast<ConstParticleHandle>(p2),
+                                                              static_cast<ConstParticleHandle>(p1));
 
     // test antisymmetry
     for (std::size_t j = 0; j < force1.size(); j++) {
@@ -72,13 +76,13 @@ TEST(LennardJonesTest, calculateForce2) {
 
 // Test that setting sigma and epsilon to non default values works and gives correct results.
 TEST(LennardJonesTest, calculateForceSigmaEpsilon) {
-    auto container = makeParticles({{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}});
+    constexpr double sigma = 2.0;
+    constexpr double epsilon = 3.0;
+    auto container = makeParticles({{0.0, 0.0, 0.0}, {0.0, 0.0, 0.0}}, sigma, epsilon);
     auto p1 = container.getHandle(0);
     auto p2 = container.getHandle(1);
 
-    constexpr double sigma = 2.0;
-    constexpr double epsilon = 3.0;
-    auto lennard_jones = forces::LennardJones(sigma, epsilon);
+    auto lennard_jones = forces::LennardJones();
 
     // repulsion at sigma, stable at 2^(1/6) * sigma, attraction at 2 * sigma
     const std::array<double, 3> distances = {sigma, pow(2, (1. / 6.)) * sigma, 2 * sigma};
@@ -88,7 +92,8 @@ TEST(LennardJonesTest, calculateForceSigmaEpsilon) {
         p2.setPY(0.0);
         p2.setPZ(0.0);
 
-        const auto force = lennard_jones.calculateForce(p1, p2);
+        const auto force =
+            lennard_jones.calculateForce(static_cast<ConstParticleHandle>(p1), static_cast<ConstParticleHandle>(p2));
 
         EXPECT_NEAR(force.at(0), results.at(i), 1e-10);
         EXPECT_NEAR(force.at(1), 0.0, 1e-10);
@@ -103,13 +108,15 @@ TEST(LennardJonesCutOffTest, useCutoff) {
     auto p1 = container.getHandle(0);
     auto p2 = container.getHandle(1);
 
-    auto valid_cutoff = forces::LennardJones(1, 5, 1);
-    auto cutoff_off = forces::LennardJones(1, 5, -1);
-    auto cutoff_zero = forces::LennardJones(1, 5, 0);
+    auto valid_cutoff = forces::LennardJones(1);
+    auto cutoff_off = forces::LennardJones(-1);
+    auto cutoff_zero = forces::LennardJones(0);
 
-    auto force1 = valid_cutoff.calculateForce(p1, p2);
-    auto force2 = cutoff_off.calculateForce(p1, p2);
-    auto force3 = cutoff_zero.calculateForce(p1, p2);
+    auto force1 =
+        valid_cutoff.calculateForce(static_cast<ConstParticleHandle>(p1), static_cast<ConstParticleHandle>(p2));
+    auto force2 = cutoff_off.calculateForce(static_cast<ConstParticleHandle>(p1), static_cast<ConstParticleHandle>(p2));
+    auto force3 =
+        cutoff_zero.calculateForce(static_cast<ConstParticleHandle>(p1), static_cast<ConstParticleHandle>(p2));
 
     // beyond cutoff -> no force
     EXPECT_NEAR(force1.at(0), 0.0, 1e-10);
@@ -135,7 +142,7 @@ TEST(LennardJonesCutOffTest, calculateForceWithCutoff) {
     auto p1 = container.getHandle(0);
     auto p2 = container.getHandle(1);
 
-    auto lennard_jones = forces::LennardJones(1, 5, 3);
+    auto lennard_jones = forces::LennardJones(3);
 
     // repulsion at 1.0 (p1 is pushed away form p2), stable at 2^(1/6), attraction at 2.0
     const std::array<double, 4> distances = {1.0, pow(2, (1. / 6.)), 2.0, 4.0};
@@ -145,8 +152,10 @@ TEST(LennardJonesCutOffTest, calculateForceWithCutoff) {
         p2.setPY(0.0);
         p2.setPZ(0.0);
 
-        const auto force1 = lennard_jones.calculateForce(p1, p2);
-        const auto force2 = lennard_jones.calculateForce(p2, p1);
+        const auto force1 =
+            lennard_jones.calculateForce(static_cast<ConstParticleHandle>(p1), static_cast<ConstParticleHandle>(p2));
+        const auto force2 =
+            lennard_jones.calculateForce(static_cast<ConstParticleHandle>(p2), static_cast<ConstParticleHandle>(p1));
 
         // test antisymmetry
         for (std::size_t j = 0; j < force1.size(); j++) {
@@ -169,9 +178,10 @@ TEST(LennardJonesCutOffTest, particleAtCutoff) {
 
     std::array<double, 3> coords_tmp = {p2.getPX(), p2.getPY(), p2.getPZ()};
 
-    auto lennard_jones = forces::LennardJones(1, 5, ArrayUtils::L2Norm(coords_tmp));
+    auto lennard_jones = forces::LennardJones(ArrayUtils::L2Norm(coords_tmp));
 
-    auto force = lennard_jones.calculateForce(p1, p2);
+    auto force =
+        lennard_jones.calculateForce(static_cast<ConstParticleHandle>(p1), static_cast<ConstParticleHandle>(p2));
 
     constexpr std::array<double, 3> result = {0.0528195040, -0.3521300267, 0.1760650133};
     for (std::size_t j = 0; j < force.size(); j++) {

@@ -13,10 +13,8 @@
 LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anchor,
                                          const std::array<double, 3> &domain_dimensions,
                                          const std::array<std::array<BoundaryCondition, 2>, 3> &boundary_conditions,
-                                         const bool third_dim, const double r_cutoff, const double sigma)
-    : domain_anchor(domain_anchor),
-      boundary_conditions(boundary_conditions),
-      third_dim(third_dim) {
+                                         const bool third_dim, const double r_cutoff)
+    : domain_anchor(domain_anchor), boundary_conditions(boundary_conditions), third_dim(third_dim) {
     for (size_t i = 0; i < domain_dimensions.size(); ++i) {
         const int inner_count = std::max(static_cast<int>(domain_dimensions[i] / r_cutoff), 1);
         cell_dimensions[i] = domain_dimensions[i] / inner_count;
@@ -31,7 +29,7 @@ LinkedCellContainer::LinkedCellContainer(const std::array<double, 3> &domain_anc
     }
 
     // 2^(1/6) * sigma
-    repulsion_distance = std::pow(2, 1. / 6.) * sigma;
+    repulsion_factor = std::pow(2, 1. / 6.);
 
     const int cell_count = cell_counts[0] * cell_counts[1] * cell_counts[2];
     // create one empty particle index vector per cell (including the halo cells)
@@ -108,8 +106,7 @@ void LinkedCellContainer::sortParticles() {
 
             cells[cellPositionToIndex(cell_position)].push_back(i);
         }
-    }
-    else {
+    } else {
         std::array<int, 3> cell_position{};
         for (std::size_t i = 0; i < data.p_x.size(); ++i) {
             const int tmp_x = static_cast<int>(std::floor((data.p_x[i] - domain_anchor[0]) / cell_dimensions[0]));
@@ -144,7 +141,8 @@ void LinkedCellContainer::updateForce(const forces::PairwiseForce &force, const 
     }
 }
 
-void LinkedCellContainer::applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force, const forces::ForceField &field) {
+void LinkedCellContainer::applyForcesInCell(const std::vector<size_t> &cell, const forces::PairwiseForce &force,
+                                            const forces::ForceField &field) {
     for (size_t i = 0; i < cell.size(); ++i) {
         std::array<double, 3> grav_f = field.calculateForce(getConstHandle(cell[i]));
         data.f_x[cell[i]] += grav_f[0];
@@ -217,7 +215,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
     const double wall_coord =
         domain_anchor[axis] + (direction == 0 ? 0.0 : (cell_counts[axis] - 2) * cell_dimensions[axis]);
 
-    //switch statement to handle each axis individually
+    // switch statement to handle each axis individually
 
     switch (axis) {
         case 0:
@@ -225,7 +223,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
                 for (const size_t part : cells[cell_index]) {
                     ParticleHandle particle = getHandle(part);
                     // check if the particle is so close to the boundary there is repulsion otherwise skip
-                    if (2 * std::abs(particle.getPX() - wall_coord) <= repulsion_distance) {
+                    if (2 * std::abs(particle.getPX() - wall_coord) <= repulsion_factor * particle.getSigma()) {
                         double ghost_x_coord = particle.getPX();
                         // mirror the particle at the wall
                         ghost_x_coord = 2 * wall_coord - ghost_x_coord;
@@ -233,7 +231,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
                         ghost.setPY(particle.getPY());
                         ghost.setPZ(particle.getPZ());
                         const auto tmp_forces = force.calculateForce(static_cast<ConstParticleHandle>(particle),
-                                                                                     static_cast<ConstParticleHandle>(ghost));
+                                                                     static_cast<ConstParticleHandle>(ghost));
                         data.f_x[part] += tmp_forces[0];
                         data.f_y[part] += tmp_forces[1];
                         data.f_z[part] += tmp_forces[2];
@@ -246,7 +244,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
                 for (const size_t part : cells[cell_index]) {
                     ParticleHandle particle = getHandle(part);
                     // check if the particle is so close to the boundary there is repulsion otherwise skip
-                    if (2 * std::abs(particle.getPY() - wall_coord) <= repulsion_distance) {
+                    if (2 * std::abs(particle.getPY() - wall_coord) <= repulsion_factor * particle.getSigma()) {
                         double ghost_y_coord = particle.getPY();
                         // mirror the particle at the wall
                         ghost_y_coord = 2 * wall_coord - ghost_y_coord;
@@ -254,7 +252,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
                         ghost.setPY(ghost_y_coord);
                         ghost.setPZ(particle.getPZ());
                         const auto tmp_forces = force.calculateForce(static_cast<ConstParticleHandle>(particle),
-                                                                                     static_cast<ConstParticleHandle>(ghost));
+                                                                     static_cast<ConstParticleHandle>(ghost));
                         data.f_x[part] += tmp_forces[0];
                         data.f_y[part] += tmp_forces[1];
                         data.f_z[part] += tmp_forces[2];
@@ -267,7 +265,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
                 for (const size_t part : cells[cell_index]) {
                     ParticleHandle particle = getHandle(part);
                     // check if the particle is so close to the boundary there is repulsion otherwise skip
-                    if (2 * std::abs(particle.getPZ() - wall_coord) <= repulsion_distance) {
+                    if (2 * std::abs(particle.getPZ() - wall_coord) <= repulsion_factor * particle.getSigma()) {
                         double ghost_z_coord = particle.getPZ();
                         // mirror the particle at the wall
                         ghost_z_coord = 2 * wall_coord - ghost_z_coord;
@@ -275,7 +273,7 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
                         ghost.setPY(particle.getPY());
                         ghost.setPZ(ghost_z_coord);
                         const auto tmp_forces = force.calculateForce(static_cast<ConstParticleHandle>(particle),
-                                                                                     static_cast<ConstParticleHandle>(ghost));
+                                                                     static_cast<ConstParticleHandle>(ghost));
                         data.f_x[part] += tmp_forces[0];
                         data.f_y[part] += tmp_forces[1];
                         data.f_z[part] += tmp_forces[2];

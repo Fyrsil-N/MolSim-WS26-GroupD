@@ -21,6 +21,8 @@ constexpr std::array<double, 3> velocity = {3, 2, 4};
 constexpr std::array<double, 3> velocity2d = {velocity[0], velocity[1], 0};
 constexpr double spacing = 1.1225;
 constexpr double mass = 2.5;
+constexpr double sigma = 2.;
+constexpr double epsilon = 4.;
 constexpr int type = 3;
 
 // Create a single particle using the particle creator and check if every value is set correctly
@@ -29,7 +31,7 @@ TEST(ParticleGeneratorTest, generateParticle3D) {
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 
     // spacing and dimension shouldn't matter and are left initialized for that reason
-    constexpr ShapeParameters cuboid_params = {anchor, {}, velocity, {}, mass, type};
+    constexpr ShapeParameters cuboid_params = {anchor, {}, velocity, {}, mass, sigma, epsilon, type};
 
     generator.generateParticle(cuboid_params, *container_ptr);
     ASSERT_EQ(container_ptr->size(), 1);
@@ -41,8 +43,9 @@ TEST(ParticleGeneratorTest, generateParticle3D) {
     EXPECT_NEAR(p.getPY(), anchor[1], 1e-9);
     EXPECT_NEAR(p.getPZ(), anchor[2], 1e-9);
 
-
     EXPECT_DOUBLE_EQ(p.getM(), mass);
+    EXPECT_EQ(p.getSigma(), sigma);
+    EXPECT_EQ(p.getSqrtEpsilon(), sqrt(epsilon));
     EXPECT_EQ(p.getType(), type);
 }
 
@@ -53,7 +56,7 @@ TEST(ParticleGeneratorTest, generateCuboid3D) {
     io::ParticleGenerator generator{};
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 
-    constexpr ShapeParameters cuboid_params = {anchor, dims, velocity, spacing, mass, type};
+    constexpr ShapeParameters cuboid_params = {anchor, dims, velocity, spacing, mass, sigma, epsilon, type};
     constexpr std::size_t particle_count = dims[0] * dims[1] * dims[2];
 
     generator.generateCuboid(cuboid_params, *container_ptr);
@@ -80,6 +83,8 @@ TEST(ParticleGeneratorTest, generateCuboid3D) {
         grid_points.emplace(index);
 
         EXPECT_DOUBLE_EQ(p.getM(), mass);
+        EXPECT_EQ(p.getSigma(), sigma);
+        EXPECT_EQ(p.getSqrtEpsilon(), sqrt(epsilon));
         EXPECT_EQ(p.getType(), type);
     }
 
@@ -92,7 +97,7 @@ TEST(ParticleGeneratorTest, generateCuboid2D) {
     io::ParticleGenerator generator{};
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 
-    constexpr ShapeParameters cuboid_params = {anchor, dims2d, velocity2d, spacing, mass, type};
+    constexpr ShapeParameters cuboid_params = {anchor, dims2d, velocity2d, spacing, mass, sigma, epsilon, type};
     constexpr size_t particle_count = dims[0] * dims[1];
 
     generator.generateCuboid(cuboid_params, *container_ptr);
@@ -119,6 +124,8 @@ TEST(ParticleGeneratorTest, generateCuboid2D) {
         grid_points.emplace(index);
 
         EXPECT_DOUBLE_EQ(p.getM(), mass);
+        EXPECT_EQ(p.getSigma(), sigma);
+        EXPECT_EQ(p.getSqrtEpsilon(), sqrt(epsilon));
         EXPECT_EQ(p.getType(), type);
         // no velocity in z direction
         EXPECT_NEAR(p.getVZ(), 0.0, 1e-10);
@@ -135,7 +142,8 @@ TEST(ParticleGeneratorTest, generateEllipsoid2D) {
     io::ParticleGenerator generator{};
     const std::unique_ptr<ParticleContainer> container_ptr = std::make_unique<DirectSumContainer>();
 
-    constexpr ShapeParameters ellipsoid_params = {anchor2d, ellipsoid_dims2d, velocity2d, spacing, mass, type};
+    constexpr ShapeParameters ellipsoid_params = {anchor2d, ellipsoid_dims2d, velocity2d, spacing, mass,
+                                                  sigma,    epsilon,          type};
     constexpr size_t particle_count = 4 * 11;
 
     generator.generateEllipsoid(ellipsoid_params, *container_ptr, false);
@@ -169,6 +177,8 @@ TEST(ParticleGeneratorTest, generateEllipsoid2D) {
 
         EXPECT_DOUBLE_EQ(p.getPZ(), 0.0);
         EXPECT_DOUBLE_EQ(p.getM(), mass);
+        EXPECT_EQ(p.getSigma(), sigma);
+        EXPECT_EQ(p.getSqrtEpsilon(), sqrt(epsilon));
         EXPECT_EQ(p.getType(), type);
         // no velocity in z direction
         EXPECT_NEAR(p.getPZ(), 0.0, 1e-10);

@@ -3,12 +3,15 @@
 //
 
 #include "Simulator.h"
-#include "Temperature/Thermostat.h"
+
 #include <spdlog/spdlog.h>
+
+#include "Temperature/Thermostat.h"
 
 Simulator::Simulator(ParticleContainer &particles_arg, std::unique_ptr<forces::PairwiseForce> pairwise_force_arg,
                      std::unique_ptr<forces::ForceField> force_field_arg, double delta_t_arg, double t_end_arg,
-                     bool parallel_execution_arg [[maybe_unused]], std::vector<std::unique_ptr<io::OutputWriter>> output_writers_arg, const Thermostat &thermostat)
+                     bool parallel_execution_arg [[maybe_unused]],
+                     std::vector<std::unique_ptr<io::OutputWriter>> output_writers_arg, const Thermostat &thermostat)
     : particles(particles_arg),
       pairwise_force(std::move(pairwise_force_arg)),
       force_field(std::move(force_field_arg)),
@@ -47,20 +50,17 @@ void Simulator::runSimulation() {
 
     int total_iterations = static_cast<int>(round((t_end / delta_t)));
 
-
     if (thermostat.getThermostatActive()) {
-        //Set brownian forces if no particles move
+        // Set brownian forces if no particles move
         if (!thermostat.doParticlesMove(0, particles.size())) {
             thermostat.applyBrownianMotions(0, particles.size());
         }
-        //Update the velocities once, so the brownian motions are actually applied
+        // Update the velocities once, so the brownian motions are actually applied
         updateV();
 
-        //Adjust the initial temperature straight up to the given initial temperature
+        // Adjust the initial temperature straight up to the given initial temperature
         thermostat.applyInitialTemperature(0, particles.size());
     }
-
-
 
     // call updateF() once before the loop to set a real starting force and not 0 for the first iteration.
     particles.updateForce(*pairwise_force, *force_field);
@@ -80,7 +80,7 @@ void Simulator::runSimulation() {
             writer->onStep(particles, iteration, current_time);
         }
 
-        //Velocities are applied every n-th iteration
+        // Velocities are applied every n-th iteration
         if (iteration % thermostat.getNThermostat() == 0 && thermostat.getThermostatActive()) {
             thermostat.applyVelocityScaling(0, particles.size());
         }
