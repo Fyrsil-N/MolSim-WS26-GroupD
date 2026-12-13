@@ -58,12 +58,12 @@ class Simulator {
     /**
      * calculate the position for all particles and update it in place
      */
-    void updateX() const;
+    void updateX();
 
     /**
      * calculate the velocity for all particles and update it in place
      */
-    void updateV() const;
+    void updateV();
 
    public:
     /**

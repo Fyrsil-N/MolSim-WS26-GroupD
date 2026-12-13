@@ -113,11 +113,11 @@ TEST_F(SimulatorTest, testRun1) {
         const double x0 = 2.0 * static_cast<double>(i);
 
         // forces are constant
-        EXPECT_DOUBLE_EQ(p.getFX(), a);
+        EXPECT_DOUBLE_EQ(p.getF()[0], a);
         // velocities grow linearly
-        EXPECT_DOUBLE_EQ(p.getVX(), a * t_end);
+        EXPECT_DOUBLE_EQ(p.getV()[0], a * t_end);
         // positions grow quadratically
-        EXPECT_DOUBLE_EQ(p.getPX(), x0 + 0.5 * a * t_end * t_end);
+        EXPECT_DOUBLE_EQ(p.getX()[0], x0 + 0.5 * a * t_end * t_end);
         i++;
     }
 }

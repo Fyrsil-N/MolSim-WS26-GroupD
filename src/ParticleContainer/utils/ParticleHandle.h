@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <cstddef>
 
 #include "ConstParticleHandle.h"
@@ -28,76 +29,44 @@ class ParticleHandle : public ConstParticleHandle {
 
    public:
     /**
-     * Set the x-position of the particle.
-     * @param x new position on x-Axis
+     * Set the position of the particle.
+     * @param x new position
      */
-    void setPX(const double &x) const { mutable_data->p_x[index] = x; }
+    void setX(const std::array<double, 3> &x) {
+        mutable_data->position_x[index] = x[0];
+        mutable_data->position_y[index] = x[1];
+        mutable_data->position_z[index] = x[2];
+    }
 
     /**
-     * Set the y-position of the particle.
-     * @param y new position on y-Axis
+     * Set the velocity of the particle.
+     * @param v new velocity
      */
-    void setPY(const double &y) const { mutable_data->p_y[index] = y; }
+    void setV(const std::array<double, 3> &v) {
+        mutable_data->velocity_x[index] = v[0];
+        mutable_data->velocity_y[index] = v[1];
+        mutable_data->velocity_z[index] = v[2];
+    }
 
     /**
-     * Set the z-position of the particle.
-     * @param z new position on z-Axis
+     * Set the force on the particle.
+     * @param f new force
      */
-    void setPZ(const double &z) const { mutable_data->p_z[index] = z; }
+    void setF(const std::array<double, 3> &f) {
+        mutable_data->force_x[index] = f[0];
+        mutable_data->force_y[index] = f[1];
+        mutable_data->force_z[index] = f[2];
+    }
 
     /**
-     * Set the x-velocity of the particle.
-     * @param x new velocity on x-Axis
+     * Set the force on the particle in the old time step.
+     * @param old_f new force
      */
-    void setVX(const double &x) const { mutable_data->v_x[index] = x; }
-
-    /**
-     * Set the y-velocity of the particle.
-     * @param y new velocity on y-Axis
-     */
-    void setVY(const double &y) const { mutable_data->v_y[index] = y; }
-
-    /**
-     * Set the z-velocity of the particle.
-     * @param z new velocity on z-Axis
-     */
-    void setVZ(const double &z) const { mutable_data->v_z[index] = z; }
-
-    /**
-     * Set the force on the particle along the x-Axis.
-     * @param x new force along the x-Axis
-     */
-    void setFX(const double &x) const { mutable_data->f_x[index] = x; }
-
-    /**
-     * Set the force on the particle along the y-Axis.
-     * @param y new force along the y-Axis
-     */
-    void setFY(const double &y) const { mutable_data->f_y[index] = y; }
-
-    /**
-     * Set the force on the particle along the z-Axis.
-     * @param z new force along the z-Axis
-     */
-    void setFZ(const double &z) const { mutable_data->f_z[index] = z; }
-
-    /**
-     * Set the force on the particle in the old time step along the x-Axis.
-     * @param x new force along the x-Axis
-     */
-    void setOFX(const double &x) const { mutable_data->o_f_x[index] = x; }
-
-    /**
-     * Set the force on the particle in the old time step along the y-Axis.
-     * @param y new force along the y-Axis
-     */
-    void setOFY(const double &y) const { mutable_data->o_f_y[index] = y; }
-
-    /**
-     * Set the force on the particle in the old time step along the z-Axis.
-     * @param z new force along the z-Axis
-     */
-    void setOFZ(const double &z) const { mutable_data->o_f_z[index] = z; }
+    void setOldF(const std::array<double, 3> &old_f) {
+        mutable_data->old_force_x[index] = old_f[0];
+        mutable_data->old_force_y[index] = old_f[1];
+        mutable_data->old_force_z[index] = old_f[2];
+    }
 
     friend class ParticleIterator;
     friend class ParticleContainer;

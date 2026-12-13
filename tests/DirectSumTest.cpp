@@ -18,9 +18,9 @@ namespace {
 // Expose the memory address of the data so that we can check for relocations later on
 class InspectableContainer : public DirectSumContainer {
    public:
-    const void *positionXAddress() const { return data.p_x.data(); }
-    const void *positionYAddress() const { return data.p_y.data(); }
-    const void *positionZAddress() const { return data.p_z.data(); }
+    const void *positionXAddress() const { return data.position_x.data(); }
+    const void *positionYAddress() const { return data.position_y.data(); }
+    const void *positionZAddress() const { return data.position_z.data(); }
 };
 
 class DirectSumTest : public testing::Test {
@@ -113,9 +113,10 @@ TEST(DirectSumForceTest, updateForceAccumulatesForces) {
 
     std::size_t index = 0;
     for (const auto &p : container) {
-        EXPECT_DOUBLE_EQ(p.getFX(), -expected.at(index));
-        EXPECT_DOUBLE_EQ(p.getFY(), expected.at(index));
-        EXPECT_DOUBLE_EQ(p.getFZ(), 2 * expected.at(index));
+        const auto f = p.getF();
+        EXPECT_DOUBLE_EQ(f[0], -expected.at(index));
+        EXPECT_DOUBLE_EQ(f[1], expected.at(index));
+        EXPECT_DOUBLE_EQ(f[2], 2 * expected.at(index));
         ++index;
     }
 }

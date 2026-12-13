@@ -39,9 +39,9 @@ TEST(ParticleGeneratorTest, generateParticle3D) {
     // loop over x, y, z coordinate
     auto p = container_ptr->getHandle(0);
 
-    EXPECT_NEAR(p.getPX(), anchor[0], 1e-9);
-    EXPECT_NEAR(p.getPY(), anchor[1], 1e-9);
-    EXPECT_NEAR(p.getPZ(), anchor[2], 1e-9);
+    for (int d = 0; d < 3; d++) {
+        EXPECT_NEAR(p.getX()[d], anchor[d], 1e-9);
+    }
 
     EXPECT_DOUBLE_EQ(p.getM(), mass);
     EXPECT_EQ(p.getSigma(), sigma);
@@ -68,11 +68,10 @@ TEST(ParticleGeneratorTest, generateCuboid3D) {
 
     for (const auto &p : *container_ptr) {
         std::array<int, 3> index{};
-        std::array<double, 3> coords_tmp = {p.getPX(), p.getPY(), p.getPZ()};
         // loop over x, y, z coordinate
         for (int d = 0; d < 3; d++) {
             // calculate the offset to the anchor point (so basically the index of the particle in the cuboid)
-            const double k = (coords_tmp.at(d) - anchor.at(d)) / spacing;
+            const double k = (p.getX().at(d) - anchor.at(d)) / spacing;
 
             index.at(d) = static_cast<int>(std::lround(k));
 
@@ -109,11 +108,10 @@ TEST(ParticleGeneratorTest, generateCuboid2D) {
 
     for (const auto &p : *container_ptr) {
         std::array<int, 3> index{};
-        std::array<double, 3> coords_tmp = {p.getPX(), p.getPY(), p.getPZ()};
         // loop over x, y, z coordinate
         for (int d = 0; d < 3; d++) {
             // calculate the offset to the anchor point (so basically the index of the particle in the cuboid)
-            const double k = (coords_tmp.at(d) - anchor.at(d)) / spacing;
+            const double k = (p.getX().at(d) - anchor.at(d)) / spacing;
 
             index.at(d) = static_cast<int>(std::lround(k));
 
@@ -128,7 +126,7 @@ TEST(ParticleGeneratorTest, generateCuboid2D) {
         EXPECT_EQ(p.getSqrtEpsilon(), sqrt(epsilon));
         EXPECT_EQ(p.getType(), type);
         // no velocity in z direction
-        EXPECT_NEAR(p.getVZ(), 0.0, 1e-10);
+        EXPECT_NEAR(p.getV()[2], 0.0, 1e-10);
     }
 
     EXPECT_EQ(grid_points.size(), particle_count);
@@ -155,11 +153,10 @@ TEST(ParticleGeneratorTest, generateEllipsoid2D) {
     for (const auto &p : *container_ptr) {
         std::array<int, 2> index{};
         double ellipse_value = 0;
-        std::array<double, 3> coords_tmp = {p.getPX(), p.getPY(), p.getPZ()};
         // loop over x, y coordinate
         for (int d = 0; d < 2; d++) {
             // offset to the center of the ellipsoid
-            const double k = (coords_tmp.at(d) - anchor2d.at(d)) / spacing;
+            const double k = (p.getX().at(d) - anchor2d.at(d)) / spacing;
 
             index.at(d) = static_cast<int>(std::lround(k - 0.5));
             EXPECT_NEAR(k, index.at(d) + 0.5, 1e-9) << "particle is not on the grid";
@@ -175,13 +172,13 @@ TEST(ParticleGeneratorTest, generateEllipsoid2D) {
         EXPECT_LE(ellipse_value, 1.0) << "particle is outside the ellipse";
         grid_points.emplace(index);
 
-        EXPECT_DOUBLE_EQ(p.getPZ(), 0.0);
+        EXPECT_DOUBLE_EQ(p.getX()[2], 0.0);
         EXPECT_DOUBLE_EQ(p.getM(), mass);
         EXPECT_EQ(p.getSigma(), sigma);
         EXPECT_EQ(p.getSqrtEpsilon(), sqrt(epsilon));
         EXPECT_EQ(p.getType(), type);
         // no velocity in z direction
-        EXPECT_NEAR(p.getPZ(), 0.0, 1e-10);
+        EXPECT_NEAR(p.getV()[2], 0.0, 1e-10);
     }
 
     EXPECT_EQ(grid_points.size(), particle_count);

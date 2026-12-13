@@ -11,10 +11,10 @@
 double Thermostat::calculateTemperatureWithin(const size_t &start_index, const size_t &end_index) const {
     double kinetic_energy = 0.0;
     for (size_t i = start_index; i < end_index; i++) {
-        const std::array<double, 3> tmp_velocity = {data.v_x[i], data.v_y[i], data.v_z[i]};
+        const std::array<double, 3> tmp_velocity = {data.velocity_x[i], data.velocity_y[i], data.velocity_z[i]};
         kinetic_energy += data.masses[i] / 2 * ArrayUtils::squaredL2Norm(tmp_velocity);
     }
-    return kinetic_energy * 2 / static_cast<double>((third_dim ? 3 : 2) * data.v_x.size());
+    return kinetic_energy * 2 / static_cast<double>((third_dim ? 3 : 2) * data.velocity_x.size());
 }
 
 void Thermostat::applyVelocityScaling(const size_t &start_index, const size_t &end_index) const {
@@ -43,9 +43,9 @@ void Thermostat::applyVelocityScaling(const size_t &start_index, const size_t &e
     }
 
     for (size_t i = start_index; i < end_index; i++) {
-        data.v_x[i] *= scaling_factor;
-        data.v_y[i] *= scaling_factor;
-        data.v_z[i] *= scaling_factor;
+        data.velocity_x[i] *= scaling_factor;
+        data.velocity_y[i] *= scaling_factor;
+        data.velocity_z[i] *= scaling_factor;
     }
 }
 
@@ -53,9 +53,9 @@ void Thermostat::applyBrownianMotions(const size_t &start_index, const size_t &e
     for (size_t i = start_index; i < end_index; i++) {
         std::array<double, 3> brownian_forces =
             maxwellBoltzmannDistributedForce(std::sqrt(temperature_init / data.masses[i]), third_dim ? 3 : 2);
-        data.f_x[i] += brownian_forces[0];
-        data.f_y[i] += brownian_forces[1];
-        data.f_z[i] += brownian_forces[2];
+        data.force_x[i] += brownian_forces[0];
+        data.force_y[i] += brownian_forces[1];
+        data.force_z[i] += brownian_forces[2];
     }
 }
 void Thermostat::applyInitialTemperature(const size_t &start_index, const size_t &end_index) {

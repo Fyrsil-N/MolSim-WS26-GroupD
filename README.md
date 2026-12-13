@@ -214,7 +214,7 @@ thread). In the end a summary over total runtime, cpu runtime, iterations and ot
 `std::cout`.
 
 ```bash
-./MolSim ../input/Assignment3_Benchmark.yml -b
+./MolSim ../input/Assignment4_Benchmark.yml -b
 ```
 
 #### Linked cells vs. direct sum

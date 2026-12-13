@@ -30,20 +30,14 @@ class DirectSumContainer : public ParticleContainer {
         // optimization: set both particles force at the same time (newtons third law)
         // The force calculation was moved to the ParticleContainer Header to allow for parallel force calculation
         for (std::size_t i = 0; i < n; ++i) {
-            std::array<double, 3> grav_f = field.calculateForce(getConstHandle(i));
-            data.f_x[i] += grav_f[0];
-            data.f_y[i] += grav_f[1];
-            data.f_z[i] += grav_f[2];
+            ParticleHandle p_i = getHandle(i);
+            p_i.setF(p_i.getF() + field.calculateForce(static_cast<ConstParticleHandle>(p_i)));
 
             for (std::size_t j = i + 1; j < n; ++j) {
-                std::array<double, 3> delta_f = force.calculateForce(getConstHandle(i), getConstHandle(j));
-                data.f_x[i] += delta_f[0];
-                data.f_y[i] += delta_f[1];
-                data.f_z[i] += delta_f[2];
-
-                data.f_x[j] -= delta_f[0];
-                data.f_y[j] -= delta_f[1];
-                data.f_z[j] -= delta_f[2];
+                ParticleHandle p_j = getHandle(j);
+                const std::array<double, 3> delta_f = force.calculateForce(p_i, p_j);
+                p_i.setF(p_i.getF() + delta_f);
+                p_j.setF(p_j.getF() - delta_f);
             }
         }
     }

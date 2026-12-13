@@ -11,30 +11,30 @@ struct ParticleData {
     /**
      * Vectors of the particle positions (for each dimension one)
      */
-    std::vector<double> p_x{};
-    std::vector<double> p_y{};
-    std::vector<double> p_z{};
+    std::vector<double> position_x{};
+    std::vector<double> position_y{};
+    std::vector<double> position_z{};
 
     /**
      * Vectors of the particle velocities (for each dimension one)
      */
-    std::vector<double> v_x{};
-    std::vector<double> v_y{};
-    std::vector<double> v_z{};
+    std::vector<double> velocity_x{};
+    std::vector<double> velocity_y{};
+    std::vector<double> velocity_z{};
 
     /**
      * Vectors of the effective forces on the particles (for each dimension one)
      */
-    std::vector<double> f_x{};
-    std::vector<double> f_y{};
-    std::vector<double> f_z{};
+    std::vector<double> force_x{};
+    std::vector<double> force_y{};
+    std::vector<double> force_z{};
 
     /**
      * Vectors of the effective forces on the particles (for each dimension one)
      */
-    std::vector<double> o_f_x{};
-    std::vector<double> o_f_y{};
-    std::vector<double> o_f_z{};
+    std::vector<double> old_force_x{};
+    std::vector<double> old_force_y{};
+    std::vector<double> old_force_z{};
 
     /**
      * Masses of th particles

@@ -7,6 +7,7 @@
 #include <spdlog/spdlog.h>
 
 #include "Temperature/Thermostat.h"
+#include "utils/ArrayUtils.h"
 
 Simulator::Simulator(ParticleContainer &particles_arg, std::unique_ptr<forces::PairwiseForce> pairwise_force_arg,
                      std::unique_ptr<forces::ForceField> force_field_arg, double delta_t_arg, double t_end_arg,
@@ -21,25 +22,17 @@ Simulator::Simulator(ParticleContainer &particles_arg, std::unique_ptr<forces::P
       output_writers(std::move(output_writers_arg)),
       thermostat(thermostat) {}
 
-void Simulator::updateX() const {
+void Simulator::updateX() {
     for (auto &p : particles) {
-        const auto delta_px = delta_t * p.getVX() + delta_t * delta_t / (2 * p.getM()) * p.getFX();
-        const auto delta_py = delta_t * p.getVY() + delta_t * delta_t / (2 * p.getM()) * p.getFY();
-        const auto delta_pz = delta_t * p.getVZ() + delta_t * delta_t / (2 * p.getM()) * p.getFZ();
-        p.setPX(p.getPX() + delta_px);
-        p.setPY(p.getPY() + delta_py);
-        p.setPZ(p.getPZ() + delta_pz);
+        auto delta_x = delta_t * p.getV() + delta_t * delta_t / (2 * p.getM()) * p.getF();
+        p.setX(p.getX() + delta_x);
     }
 }
 
-void Simulator::updateV() const {
+void Simulator::updateV() {
     for (auto &p : particles) {
-        const auto delta_vx = delta_t / (2 * p.getM()) * (p.getOFX() + p.getFX());
-        const auto delta_vy = delta_t / (2 * p.getM()) * (p.getOFY() + p.getFY());
-        const auto delta_vz = delta_t / (2 * p.getM()) * (p.getOFZ() + p.getFZ());
-        p.setVX(p.getVX() + delta_vx);
-        p.setVY(p.getVY() + delta_vy);
-        p.setVZ(p.getVZ() + delta_vz);
+        auto delta_v = delta_t / (2 * p.getM()) * (p.getOldF() + p.getF());
+        p.setV(p.getV() + delta_v);
     }
 }
 
