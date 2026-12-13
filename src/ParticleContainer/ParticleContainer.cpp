@@ -26,8 +26,9 @@ void ParticleContainer::reserve(std::size_t n) {
     data.o_f_z.reserve(n);
 
     data.masses.reserve(n);
-
     data.types.reserve(n);
+    data.sigma.reserve(n);
+    data.sqrt_epsilon.reserve(n);
 }
 void ParticleContainer::shrinkToFit() {
     data.p_x.shrink_to_fit();
@@ -48,6 +49,8 @@ void ParticleContainer::shrinkToFit() {
 
     data.masses.shrink_to_fit();
     data.types.shrink_to_fit();
+    data.sigma.shrink_to_fit();
+    data.sqrt_epsilon.shrink_to_fit();
 }
 
 void ParticleContainer::erase(long index) {
@@ -69,6 +72,8 @@ void ParticleContainer::erase(long index) {
 
     data.masses.erase(data.masses.begin() + index);
     data.types.erase(data.types.begin() + index);
+    data.sigma.erase(data.sigma.begin() + index);
+    data.sqrt_epsilon.erase(data.sqrt_epsilon.begin() + index);
 }
 
 void ParticleContainer::deleteParticles(std::vector<size_t> &to_delete) {
