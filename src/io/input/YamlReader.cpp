@@ -375,13 +375,20 @@ void YamlReader::readInSimulation(SimulationParameters &params) {
     params.delta_t = simulation.required<double>("delta_t");
     params.t_end = simulation.required<double>("end_t");
     params.output_interval = simulation.optional<int>("out_interval", 10);
-    params.temperature_init = simulation.required<double>("temperature_init");
-    params.temperature_target = simulation.optional<double>("temperature_target", params.temperature_init);
-    params.n_thermostat = simulation.required<int>("n_thermostat");
-    params.temperature_delta =
-        simulation.optional<double>("temperature_delta", std::numeric_limits<double>::infinity());
-    params.gradual_velocity_scaling = simulation.optional<bool>("gradual_velocity_scaling", false);
+
     params.thermostat_active = simulation.optional<bool>("thermostat_active", true);
+    if (params.thermostat_active) {
+        params.temperature_init = simulation.required<double>("temperature_init");
+        params.temperature_target = simulation.optional<double>("temperature_target", params.temperature_init);
+        params.n_thermostat = simulation.required<int>("n_thermostat");
+        params.temperature_delta =
+            simulation.optional<double>("temperature_delta", std::numeric_limits<double>::infinity());
+        params.gradual_velocity_scaling = simulation.optional<bool>("gradual_velocity_scaling", false);
+        if (params.n_thermostat < 1) {
+            simulation.fail("n_thermostat is expected to be at least 1");
+        }
+    }
+
     // has to be read before the domain
     params.third_dim = simulation.optional<bool>("3d", false);
     params.gravity_field = simulation.optional<double>("gravity_field", 0);

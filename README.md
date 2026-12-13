@@ -99,8 +99,9 @@ Inside the simulation map, we define:
 * base name of the output files (`basename`)
 
 as well as choose and parametrize forces acting upon the particles. Available pairwise forces are Gravity and
-Lennard-Jones. Lennard-Jones is parametrized by changing its `sigma`, `epsilon` and `cutoff` variables. If `cutoff` is
-set, the simulation will automatically select the faster `LinkedCellContainer` instead of the `DirectSumContainer`.
+Lennard-Jones. Lennard-Jones is parametrized by changing its `cutoff` variable the `sigma` and `epsilon` are now moved
+into the shapes to allow different values per particle type. If `cutoff` is set, the simulation will automatically
+select the faster `LinkedCellContainer` instead of the `DirectSumContainer`.
 
 The simulation bounds are set by specifying an `anchor_point` and `dimensions` and the behavior (reflecting/outflow) at
 the boundaries on each axis also needs to be specified.

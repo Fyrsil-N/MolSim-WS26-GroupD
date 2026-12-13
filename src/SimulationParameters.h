@@ -8,6 +8,7 @@
 
 #include <array>
 #include <filesystem>
+#include <limits>
 #include <string>
 
 /**
@@ -118,31 +119,31 @@ struct SimulationParameters {
     /**
      * Temperature, which should hold for the start of the simulation
      */
-    double temperature_init;
+    double temperature_init = 0;
 
     /**
-     * nth iteration, for which the thermostat should be applied
+     * nth iteration, for which the thermostat should be applied (has to be >= 1, also used while the thermostat is off)
      */
-    int n_thermostat;
+    int n_thermostat = 1000;
 
     /**
      * The target temperature, to which the thermostat should adjust the average temperature, is equal to
      * temperature_init if not set
      */
-    double temperature_target;
+    double temperature_target = 0;
 
     /**
      * Maximum temperature width, which the thermostat is allowed to be applied, infinity, if not set
      */
-    double temperature_delta;
+    double temperature_delta = std::numeric_limits<double>::infinity();
 
     /**
      * If set, the temperature is adjusted gradually and not straight up
      */
-    bool gradual_velocity_scaling;
+    bool gradual_velocity_scaling = false;
 
     /**
-     * Turns the thermostat on/off, normally on
+     * Turns the thermostat on/off
      */
-    bool thermostat_active;
+    bool thermostat_active = false;
 };

@@ -2,7 +2,7 @@ simulation:
   delta_t: 0.00005
   end_t: 10
   out_interval: 200
-  basename: MD_Assignment3_Disc
+  basename: MD_Assignment4_input1
   3d: false
   domain:
     anchor_point: [ 0, 0, 0 ]
@@ -12,8 +12,6 @@ simulation:
       y: [ reflecting, reflecting ]
   pair_force:
     Lennard-Jones:
-      sigma: 1
-      epsilon: 5
       cutoff: 3.0
   temperature_init: 1
   temperature_target: 100000000000000
@@ -29,3 +27,5 @@ scene:
       spacing: 1.1225
       mass: 1.0
       type: 0
+      sigma: 1
+      epsilon: 5

@@ -5,6 +5,7 @@ simulation:
   out_interval: 1000
   basename: Performance_1000
   3d: false
+  thermostat_active: false
   domain:
     anchor_point: [ 0, 0, 0 ]
     dimensions: [ 64, 47, 1 ]
@@ -13,8 +14,6 @@ simulation:
       y: [ outflow, outflow ]
   pair_force:
     Lennard-Jones:
-      sigma: 1
-      epsilon: 5
       cutoff: 3.0
 
 scene:
@@ -25,3 +24,5 @@ scene:
       spacing: 1.1225
       mass: 1
       type: 0
+      sigma: 1
+      epsilon: 5
