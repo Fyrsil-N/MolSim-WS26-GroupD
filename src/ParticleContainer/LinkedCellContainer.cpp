@@ -220,6 +220,8 @@ void LinkedCellContainer::applyReflection(size_t axis, size_t direction, std::ve
                 // mirror the particle at the wall
                 ghost_coords[axis] = 2 * wall_coord - ghost_coords[axis];
                 ghost.setX(ghost_coords);
+                ghost.setSigma(particle.getSigma());
+                ghost.setSqrtEpsilon(particle.getSqrtEpsilon());
                 particle.setF(particle.getF() + force.calculateForce(particle, ghost));
             }
         }

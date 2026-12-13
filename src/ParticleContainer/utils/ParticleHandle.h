@@ -68,6 +68,18 @@ class ParticleHandle : public ConstParticleHandle {
         mutable_data->old_force_z[index] = old_f[2];
     }
 
+    /**
+     * Set the sigma of this particle.
+     * @param sigma new sigma
+     */
+    void setSigma(const double sigma) { mutable_data->sigma[index] = sigma; }
+
+    /**
+     * Set the sqrt_epsilon of this particle
+     * @param sqrt_epsilon new square root of epsilon
+     */
+    void setSqrtEpsilon(const double sqrt_epsilon) { mutable_data->sqrt_epsilon[index] = sqrt_epsilon; }
+
     friend class ParticleIterator;
     friend class ParticleContainer;
 };
