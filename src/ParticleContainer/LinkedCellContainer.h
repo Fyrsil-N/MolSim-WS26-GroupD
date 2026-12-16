@@ -23,6 +23,11 @@ class LinkedCellContainer : public ParticleContainer {
     std::array<double, 3> domain_anchor;
 
     /**
+     * The size/length of the simulation domain in x, y, z direction.
+     */
+    std::array<double, 3> domain_dimensions;
+
+    /**
      * how many cells exist in all 3 spacial dimensions (x,y,z), including one layer of halo cells on each side
      * if we are in 2d the z direction has exactly size = 1
      */
@@ -43,11 +48,6 @@ class LinkedCellContainer : public ParticleContainer {
      * Whether the third spatial dimension is enabled
      */
     bool third_dim;
-
-    /**
-     * At distances smaller equal this * sigma the lennard jones force is repulsive (for reflective boundaries)
-     */
-    double repulsion_factor;
 
     /**
      * for every cell (inner and halo) we store the indices of the particles belonging to that cell
@@ -74,6 +74,11 @@ class LinkedCellContainer : public ParticleContainer {
      * This is what supports efficient iteration over the boundary cells.
      */
     std::array<std::array<std::vector<size_t>, 2>, 3> boundary_cells;
+
+    /**
+     * Indices (in cells) of the boundary cells bordering one or more periodic boundaries (no duplicates)
+     */
+    std::vector<size_t> periodic_cells;
 
     /**
      * Flat index offsets to the forward half of the neighbouring cells (set depending on third_dim).
@@ -135,6 +140,12 @@ class LinkedCellContainer : public ParticleContainer {
     void sortParticles();
 
     /**
+     * Sort a single particle into the cell its in.
+     * @param i index of the particle
+     */
+    void sortParticle(size_t i);
+
+    /**
      * Apply the force to every pair of unique particles within one cell (using Newton's third law).
      * @param cell particle indices of the cell
      * @param force PairwiseForce that acts between the particles
@@ -151,7 +162,6 @@ class LinkedCellContainer : public ParticleContainer {
      */
     void applyForcesBetweenCells(const std::vector<size_t> &cell_1, const std::vector<size_t> &cell_2,
                                  const forces::PairwiseForce &force);
-
     /**
      * Apply the Outflow Boundary condition. So delete all particles in the halo cells of the boundary.
      * @param axis axis for the boundary to be applied along 0 = x, 1 = y, 2 = z
@@ -170,6 +180,29 @@ class LinkedCellContainer : public ParticleContainer {
     void applyReflection(size_t axis, size_t direction, std::vector<size_t> &to_delete,
                          const forces::PairwiseForce &force);
 
+    /**
+     * Apply the Periodic Boundary condition meaning particles leaving into the halo get moved to the opposing boundary
+     * and ghost particles are added to the halos so force calculation is periodic as well.
+     * Careful the ghost cells are need to be removed afterwards again (best done with a resize)
+     */
+    void applyPeriodic();
+
+    /**
+     * Add a ghost particle (dummy copy with shifted position for calculating forces) and sort it into its cell.
+     * @param particle_index index of the real particle
+     * @param shift shift distance in x, y, z relative to the real particle
+     */
+    void add_ghost(size_t particle_index, const std::array<double, 3> &shift);
+
+    /**
+     * Returns the shift to go from a real particle in a boundary to a ghost particle in the opposing halo.
+     * This is done for every periodic boundary the particle is in (so 2 for particles in domain edges and 3 for
+     * particles in domain corners).
+     * @param cell_position (x, y, z) position of the cell
+     * @return the shift per axis
+     */
+    std::array<double, 3> periodicShift(const std::array<int, 3> &cell_position) const;
+
    public:
     /**
      * Constructor for the LinkedCellContainer
@@ -186,17 +219,9 @@ class LinkedCellContainer : public ParticleContainer {
     /**
      * Calculate the forces on the particles in the next timestep and move the current force into old_force.
      * The algorithm to do this is the linked_cells_algorithm so this takes O(n).
-     * Every inner cell is paired with itself and its forward neighbours.
+     * Also applies the boundary conditions (outflow, reflecting, periodic).
      * @param force PairwiseForce that acts between all pairs of unique particles
      * @param field ForceField that acts on every particle
      */
     void updateForce(const forces::PairwiseForce &force, const forces::ForceField &field) override;
-
-    /**
-     * Apply the boundary conditions to all the faces of the domain as specified by the boundary conditions given during
-     * initialization.
-     * Currently supported: OUTFLOW which deletes all particles in the halo cells of that face
-     *                      REFLECTING which applies a force so particles dont cross that face
-     */
-    void applyBoundaryConditions(const forces::PairwiseForce &force);
 };

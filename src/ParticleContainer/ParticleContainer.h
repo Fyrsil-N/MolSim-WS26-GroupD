@@ -83,6 +83,12 @@ class ParticleContainer {
     void shrinkToFit();
 
     /**
+     * Cut off particles at the end of the arrays until there are only n left.
+     * @param n new size of the particle container
+     */
+    void resize(size_t n);
+
+    /**
      * Creates a particle  and inserts it at the end of the Container (mirrors old Particle Constructor)
      * @param x_arg initial (x, y, z) position of the particle
      * @param v_arg initial velocity in 3D space

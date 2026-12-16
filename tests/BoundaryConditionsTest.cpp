@@ -23,6 +23,9 @@ constexpr std::array<std::array<BoundaryCondition, 2>, 3> reflecting{
 
 // force on a particle that is 0.5 from a reflective boundary (when using the sigma = 1 and epsilon = 5)
 constexpr double reflective_force = 120.0;
+
+// dummy field because we dont want gravity changing the forces
+const forces::GravityField no_field(0);
 }  // namespace
 
 // Tests that if there are particles in the Halo they all get deleted and cells in inner cells dont get touched.
@@ -51,7 +54,9 @@ TEST(OutflowTest, deletionOfParticlesInHalo) {
     }
     ASSERT_EQ(particles_inside.size(), 6 * 6 * 6);
 
-    container.applyBoundaryConditions(*std::make_unique<forces::LennardJones>(3));
+    // a force that does nothing, so only the boundary conditions change the container
+    const CallCountingForce force;
+    container.updateForce(force, no_field);
 
     std::set<int> particles_remaining;
     for (std::size_t i = 0; i < container.size(); ++i) {
@@ -75,8 +80,7 @@ TEST(OutflowTest, deletionBeforeForceUpdate) {
     container.emplaceBack({6.5, 3.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, 1);
 
     const CallCountingForce force;
-    const std::unique_ptr<forces::GravityField> field = std::make_unique<forces::GravityField>(0);
-    container.updateForce(force, *field);
+    container.updateForce(force, no_field);
 
     // check that the halo particle is gone and didn't act on the inner one
     // if the halo is gone there is no pair of particles and so no force computation
@@ -86,19 +90,19 @@ TEST(OutflowTest, deletionBeforeForceUpdate) {
 }
 
 // Test that a particle is reflected close to the boundary for reflective boundary conditions
-// We create multiple particles along one boundary and then call applyBoundaryCondition. The test then checks that all
+// We create multiple particles along one boundary and then call updateForce. The test then checks that all
 // particles are repelled at a right angle from the boundary. This ensures the reflection works and that the ghost
 // particle only has an effect on the single particle not on surrounding ones as well.
 TEST(ReflectiveBoundariesTest, reflectionFromGhostParticle) {
-    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {20, 9, 1}, reflecting, false, 3.0);
     const forces::LennardJones force(3);
 
     // a line of particles along the lower y boundary
     for (int i = 0; i < 5; ++i) {
-        container.emplaceBack({1.5 * (i + 1), 0.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, i, 1, 5);
+        container.emplaceBack({3.5 * (i + 1), 0.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, i, 1, 5);
     }
 
-    container.applyBoundaryConditions(force);
+    container.updateForce(force, no_field);
 
     // check the ghost particles are gone
     ASSERT_EQ(container.size(), 5);
@@ -112,19 +116,19 @@ TEST(ReflectiveBoundariesTest, reflectionFromGhostParticle) {
 }
 
 // Test that a particle is not attracted to the boundary (or to the ghost particle). Creating a line of particles along
-// a reflective boundary in a distance of more than 1/2*2^(1/6) sigma means when calling applyBoundaryCondition they
+// a reflective boundary in a distance of more than 1/2*2^(1/6) sigma means when calling updateForce they
 // should not have any force at all. The boundary shouldn't repel here and should never attract and
-// applyBoundaryCondition shouldn't calculate any other forces.
+// the particles are too far apart to act on each other.
 TEST(ReflectiveBoundariesTest, noAttractionToGhostParticle) {
-    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, reflecting, false, 3.0);
+    InspectableLinkedCellsContainer container({0, 0, 0}, {20, 9, 1}, reflecting, false, 3.0);
     const forces::LennardJones force(3);
 
-    // a line of particles along the lower y boundary ( in the cutoff but not in the repulsive range of LJ)
+    // a line of particles along the lower y boundary (in the cutoff but not in the repulsive range of LJ)
     for (int i = 0; i < 5; ++i) {
-        container.emplaceBack({1.5 * (i + 1), 1.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i, 1, 5);
+        container.emplaceBack({3.5 * (i + 1), 1.0, 0.0}, {0.0, 0.0, 0.0}, 1.0, i, 1, 5);
     }
 
-    container.applyBoundaryConditions(force);
+    container.updateForce(force, no_field);
 
     // check the ghost particles are gone
     ASSERT_EQ(container.size(), 5);
@@ -144,7 +148,7 @@ TEST(ReflectiveBoundariesTest, reflectionFromMultipleDirections) {
     // lower domain corner
     container.emplaceBack({0.5, 0.5, 0.5}, {0.0, 0.0, 0.0}, 1.0, 0, 1, 5);
 
-    container.applyBoundaryConditions(force);
+    container.updateForce(force, no_field);
 
     // each boundary should push with the same force
     const auto f = container.getConstHandle(0).getF();

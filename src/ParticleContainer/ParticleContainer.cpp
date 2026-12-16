@@ -53,6 +53,29 @@ void ParticleContainer::shrinkToFit() {
     data.sqrt_epsilon.shrink_to_fit();
 }
 
+void ParticleContainer::resize(size_t n) {
+    data.position_x.resize(n);
+    data.position_y.resize(n);
+    data.position_z.resize(n);
+
+    data.velocity_x.resize(n);
+    data.velocity_y.resize(n);
+    data.velocity_z.resize(n);
+
+    data.force_x.resize(n);
+    data.force_y.resize(n);
+    data.force_z.resize(n);
+
+    data.old_force_x.resize(n);
+    data.old_force_y.resize(n);
+    data.old_force_z.resize(n);
+
+    data.masses.resize(n);
+    data.types.resize(n);
+    data.sigma.resize(n);
+    data.sqrt_epsilon.resize(n);
+}
+
 void ParticleContainer::erase(long index) {
     data.position_x.erase(data.position_x.begin() + index);
     data.position_y.erase(data.position_y.begin() + index);

@@ -262,6 +262,15 @@ std::array<BoundaryCondition, 2> parseBoundaryCondition(Section &boundaries, con
     const auto names = boundaries.required<std::array<std::string, 2>>(axis);
     std::array<BoundaryCondition, 2> result{};
 
+    if (names.at(0) == "periodic" || names.at(1) == "periodic") {
+        result.at(0) = PERIODIC;
+        result.at(1) = PERIODIC;
+        if (names.at(0) != names.at(1)) {
+            boundaries.fail("periodic boundary conditions have to be set at both ends of the axis to be valid");
+        }
+        return result;
+    }
+
     for (std::size_t i = 0; i < names.size(); i++) {
         if (names.at(i) == "reflecting") {
             result.at(i) = REFLECTING;

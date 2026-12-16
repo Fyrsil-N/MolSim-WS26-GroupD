@@ -15,7 +15,7 @@
  * enum for the different boundary conditions supported.
  * Currently only outflow or reflecting boundaries, later on also periodic
  */
-enum BoundaryCondition { OUTFLOW, REFLECTING };
+enum BoundaryCondition { OUTFLOW, REFLECTING, PERIODIC };
 
 /**
  * enum for the different kinds of forces that can be used in the simulation.
