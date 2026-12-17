@@ -51,24 +51,12 @@ void Thermostat::applyVelocityScaling(const size_t &start_index, const size_t &e
 
 void Thermostat::applyBrownianMotions(const size_t &start_index, const size_t &end_index) const {
     for (size_t i = start_index; i < end_index; i++) {
-        std::array<double, 3> brownian_forces =
-            maxwellBoltzmannDistributedForce(std::sqrt(temperature_init / data.masses[i]), third_dim ? 3 : 2);
-        data.force_x[i] += brownian_forces[0];
-        data.force_y[i] += brownian_forces[1];
-        data.force_z[i] += brownian_forces[2];
+        std::array<double, 3> brownian_velocities =
+            maxwellBoltzmannDistributedVelocity(std::sqrt(temperature_init / data.masses[i]), third_dim ? 3 : 2);
+        data.velocity_x[i] += brownian_velocities[0];
+        data.velocity_y[i] += brownian_velocities[1];
+        data.velocity_z[i] += brownian_velocities[2];
     }
-}
-void Thermostat::applyInitialTemperature(const size_t &start_index, const size_t &end_index) {
-    const bool old_scaling_value = gradual_velocity_scaling;
-    const double old_target_temperature = temperature_target;
-    const double old_delta_temperature = temperature_delta;
-    gradual_velocity_scaling = false;
-    temperature_target = temperature_init;
-    temperature_delta = std::numeric_limits<double>::infinity();
-    applyVelocityScaling(start_index, end_index);
-    gradual_velocity_scaling = old_scaling_value;
-    temperature_delta = old_delta_temperature;
-    temperature_target = old_target_temperature;
 }
 
 bool Thermostat::doParticlesMove(const size_t &start_index, const size_t &end_index) const {

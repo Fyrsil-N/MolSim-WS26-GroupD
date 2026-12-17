@@ -48,11 +48,6 @@ void Simulator::runSimulation() {
         if (!thermostat.doParticlesMove(0, particles.size())) {
             thermostat.applyBrownianMotions(0, particles.size());
         }
-        // Update the velocities once, so the brownian motions are actually applied
-        updateV();
-
-        // Adjust the initial temperature straight up to the given initial temperature
-        thermostat.applyInitialTemperature(0, particles.size());
     }
 
     // call updateF() once before the loop to set a real starting force and not 0 for the first iteration.
