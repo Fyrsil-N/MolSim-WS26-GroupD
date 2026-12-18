@@ -316,6 +316,27 @@ void parseDomainParams(Section &domain, SimulationParameters &params) {
 }
 
 /**
+ * Parses all necessary parameters for the thermostat
+ * @param thermostat the domain section
+ * @param params SimulationParameters to write the results into
+ * @throws io::InputError
+ */
+void parseThermostatParams(Section &thermostat, SimulationParameters &params) {
+    params.thermostat_active = thermostat.required<bool>("active");
+    if (params.thermostat_active) {
+        params.init_temp = thermostat.required<double>("initial_temp");
+        params.target_temp = thermostat.optional<double>("target_temp", params.init_temp);
+        params.temp_update_interval = thermostat.required<int>("update_interval");
+        params.temp_delta =
+            thermostat.optional<double>("delta_temp", std::numeric_limits<double>::infinity());
+        params.gradual_velocity_scaling = thermostat.optional<bool>("gradual_velocity_scaling", false);
+        if (params.temp_update_interval < 1) {
+            thermostat.fail("n_thermostat is expected to be at least 1");
+        }
+    }
+}
+
+/**
  * Parses all necessary parameters to create a shape (some are not allowed for single particles)
  * @param shape the section of one shape
  * @param multiple_particles flag to tell if particle_dims and spacing are needed parameters
@@ -385,25 +406,16 @@ void YamlReader::readInSimulation(SimulationParameters &params) {
     params.t_end = simulation.required<double>("end_t");
     params.output_interval = simulation.optional<int>("out_interval", 10);
 
-    params.thermostat_active = simulation.optional<bool>("thermostat_active", true);
-    if (params.thermostat_active) {
-        params.temperature_init = simulation.required<double>("temperature_init");
-        params.temperature_target = simulation.optional<double>("temperature_target", params.temperature_init);
-        params.n_thermostat = simulation.required<int>("n_thermostat");
-        params.temperature_delta =
-            simulation.optional<double>("temperature_delta", std::numeric_limits<double>::infinity());
-        params.gradual_velocity_scaling = simulation.optional<bool>("gradual_velocity_scaling", false);
-        if (params.n_thermostat < 1) {
-            simulation.fail("n_thermostat is expected to be at least 1");
-        }
-    }
-
     // has to be read before the domain
     params.third_dim = simulation.optional<bool>("3d", false);
     params.gravity_field = simulation.optional<double>("gravity_field", 0);
 
     Section domain = simulation.section("domain");
     parseDomainParams(domain, params);
+
+    Section thermostat = simulation.section("thermostat");
+    parseThermostatParams(thermostat, params);
+
     parsePairwiseForce(simulation, params);
 
     simulation.finish();

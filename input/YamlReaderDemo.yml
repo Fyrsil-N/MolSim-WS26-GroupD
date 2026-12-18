@@ -24,8 +24,9 @@ simulation:
 
   gravity_field: 100 # applies gravitational attraction in the y direction at each timestep to every particle (default: 0)
 
-  # TODO no demo for the thermostate values in here yet for now its just disabled
-  thermostat_active: false
+  # TODO no demo for the thermostat values in here yet for now its just disabled
+  thermostat:
+    active: false
 
 scene: # at least one shape is required (so the simulation isn't empty and makes sense to run)
   cuboids:

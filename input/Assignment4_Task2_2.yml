@@ -15,8 +15,10 @@ simulation:
       cutoff: 3.0 # 2.5 * sigma_1 = 2.5 * 1.2
   gravity_field: -12.44
 
-  temperature_init: 40
-  n_thermostat: 1000
+  thermostat:
+    active: true
+    initial_temp: 40
+    update_interval: 1000
 
 scene:
   cuboids:

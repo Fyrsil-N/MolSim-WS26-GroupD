@@ -128,8 +128,8 @@ int main(int argc, char *argv[]) {
 
         // Create the thermostat to pass it on to the Simulator
         auto thermostat = Thermostat(*thermostat_particle_data, params->third_dim, params->gradual_velocity_scaling,
-                                     params->temperature_init, params->n_thermostat, params->temperature_target,
-                                     params->temperature_delta, params->thermostat_active);
+                                     params->init_temp, params->temp_update_interval, params->target_temp,
+                                     params->temp_delta, params->thermostat_active);
 
         // instantiate and start the Simulator
         Simulator simulator{*container,    std::move(force),    std::move(grav),           params->delta_t,

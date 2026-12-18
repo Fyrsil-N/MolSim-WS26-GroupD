@@ -11,7 +11,8 @@ simulation:
   pair_force:
     Lennard-Jones:
       cutoff: -1
-  thermostat_active: false
+  thermostat:
+    active: false
 
 scene:
   particles:

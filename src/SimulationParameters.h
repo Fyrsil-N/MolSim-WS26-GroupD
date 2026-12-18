@@ -119,23 +119,23 @@ struct SimulationParameters {
     /**
      * Temperature, which should hold for the start of the simulation
      */
-    double temperature_init = 0;
+    double init_temp = 0;
 
     /**
      * nth iteration, for which the thermostat should be applied (has to be >= 1, also used while the thermostat is off)
      */
-    int n_thermostat = 1000;
+    int temp_update_interval = 1000;
 
     /**
      * The target temperature, to which the thermostat should adjust the average temperature, is equal to
      * temperature_init if not set
      */
-    double temperature_target = 0;
+    double target_temp = 0;
 
     /**
      * Maximum temperature width, which the thermostat is allowed to be applied, infinity, if not set
      */
-    double temperature_delta = std::numeric_limits<double>::infinity();
+    double temp_delta = std::numeric_limits<double>::infinity();
 
     /**
      * If set, the temperature is adjusted gradually and not straight up

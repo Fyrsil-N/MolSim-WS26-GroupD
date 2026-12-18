@@ -13,11 +13,13 @@ simulation:
   pair_force:
     Lennard-Jones:
       cutoff: 3.0
-  temperature_init: 1
-  temperature_target: 100000000000000
-  temperature_delta: 20
-  n_thermostat: 10
-  gradual_velocity_scaling: true
+  thermostat:
+    active: true
+    initial_temp: 1
+    target_temp: 150
+    delta_temp: 20
+    update_interval: 10
+    gradual_velocity_scaling: true
 
 scene:
   ellipsoids:

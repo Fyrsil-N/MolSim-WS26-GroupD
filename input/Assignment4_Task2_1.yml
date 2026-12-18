@@ -15,8 +15,10 @@ simulation:
       cutoff: 2.5
   gravity_field: -12.44
 
-  temperature_init: 40
-  n_thermostat: 1000
+  thermostat:
+    active: true
+    initial_temp: 40
+    update_interval: 1000
 
 scene: # at least one shape is required (so the simulation isn't empty and makes sense to run)
   cuboids:
