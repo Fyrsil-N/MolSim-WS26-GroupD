@@ -7,25 +7,36 @@
 #include <array>
 #include <cstddef>
 #include <set>
+#include <vector>
 
 #include "SimulationParameters.h"
 #include "TestHelpers.h"
 #include "forces/LennardJones.h"
+#include "utils/ArrayUtils.h"
 
 using testHelpers::CallCountingForce;
 using testHelpers::InspectableLinkedCellsContainer;
+using testHelpers::makeParticles;
 
 namespace {
 constexpr std::array<std::array<BoundaryCondition, 2>, 3> outflow{
     {{OUTFLOW, OUTFLOW}, {OUTFLOW, OUTFLOW}, {OUTFLOW, OUTFLOW}}};
 constexpr std::array<std::array<BoundaryCondition, 2>, 3> reflecting{
     {{REFLECTING, REFLECTING}, {REFLECTING, REFLECTING}, {REFLECTING, REFLECTING}}};
+constexpr std::array<std::array<BoundaryCondition, 2>, 3> periodic{
+    {{PERIODIC, PERIODIC}, {PERIODIC, PERIODIC}, {PERIODIC, PERIODIC}}};
 
 // force on a particle that is 0.5 from a reflective boundary (when using the sigma = 1 and epsilon = 5)
 constexpr double reflective_force = 120.0;
 
 // dummy field because we dont want gravity changing the forces
 const forces::GravityField no_field(0);
+
+// helper to compute the force expected force between particles at positions x1 and x2
+std::array<double, 3> ljForce(const std::array<double, 3> &x1, const std::array<double, 3> &x2) {
+    const auto particles = makeParticles({x1, x2});
+    return forces::LennardJones(3).calculateForce(particles.getConstHandle(0), particles.getConstHandle(1));
+}
 }  // namespace
 
 // Tests that if there are particles in the Halo they all get deleted and cells in inner cells dont get touched.
@@ -155,4 +166,140 @@ TEST(ReflectiveBoundariesTest, reflectionFromMultipleDirections) {
     EXPECT_DOUBLE_EQ(f[0], reflective_force);
     EXPECT_DOUBLE_EQ(f[1], reflective_force);
     EXPECT_DOUBLE_EQ(f[2], reflective_force);
+}
+
+// Check that periodic cells contains the cells that border a periodic boundary exactly once and nothing else.
+// Test this both in 2D and 3D and also make sure that we can have a different boundary condition that does then not end
+// up in the periodic cells.
+TEST(PeriodicBoundariesTest, periodicCells) {
+    // 4 x 3
+    constexpr std::array<std::array<BoundaryCondition, 2>, 3> periodic_x{
+        {{PERIODIC, PERIODIC}, {OUTFLOW, OUTFLOW}, {OUTFLOW, OUTFLOW}}};
+    const InspectableLinkedCellsContainer container_2d({0, 0, 0}, {12, 9, 1}, periodic_x, false, 3.0);
+
+    // periodic cells are those that have x = 0 or x = 3
+    EXPECT_EQ(container_2d.periodic_cells, (std::vector<std::size_t>{7, 10, 13, 16, 19, 22}));
+
+    // 3 x 3 x 3
+    const InspectableLinkedCellsContainer container_3d({0, 0, 0}, {9, 9, 9}, periodic, true, 3.0);
+
+    // has to contain everything except the center cell
+    std::vector<std::size_t> expected;
+    for (const std::size_t cell : container_3d.inner_cells) {
+        if (cell != container_3d.cellPositionToIndex({1, 1, 1})) {
+            expected.push_back(cell);
+        }
+    }
+    ASSERT_EQ(expected.size(), 26);
+    EXPECT_EQ(container_3d.periodic_cells, expected);
+}
+
+// Test that a particle in the halo gets moved to the opposing boundary. Test this for a particle sitting in a simple
+// halo an edge of a 3d domain (so two separate halos) and a corner (so in 3 separate halos).
+// Also ensure that there are no more ghost particles afterwards.
+TEST(PeriodicBoundariesTest, moveParticlesFromHalo) {
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 9}, periodic, true, 3.0);
+
+    // simple halo (lower x), edge halo (upper x, lower y) and corner halo (lower x, upper y, lower z)
+    container.emplaceBack({-0.5, 4.5, 4.5}, {0.0, 0.0, 0.0}, 1.0, 0);
+    container.emplaceBack({9.5, -0.5, 4.5}, {0.0, 0.0, 0.0}, 1.0, 1);
+    container.emplaceBack({-0.5, 9.5, -0.5}, {0.0, 0.0, 0.0}, 1.0, 2);
+
+    // force does nothing so any change is from the boundary condition
+    const CallCountingForce force;
+    container.updateForce(force, no_field);
+
+    // make sure the ghost particles are gone again
+    ASSERT_EQ(container.size(), 3);
+
+    // make sure all the particles now sit inside the domain at the right position
+    EXPECT_EQ(container.getConstHandle(0).getX(), (std::array{8.5, 4.5, 4.5}));
+    EXPECT_EQ(container.getConstHandle(1).getX(), (std::array{0.5, 8.5, 4.5}));
+    EXPECT_EQ(container.getConstHandle(2).getX(), (std::array{8.5, 0.5, 8.5}));
+}
+
+// Test interactions across the periodic domain by inserting particles that can only interact across the periodic
+// boundary, running an update force and checking that they are attracted to each other.
+// Check this for particle pairs in normal boundary cells, cells that are in 2 and in 3 boundaries.
+// Also ensure that there are no more ghost particles afterwards.
+TEST(PeriodicBoundariesTest, interactionAcrossBoundary) {
+    // pairs of particles that are further than r_cutoff from each other
+    // across the periodic boundaries they sit at 1.5 so they should attract
+    std::vector<std::array<double, 3>> lower = {{0.75, 4.5, 4.5}, {0.75, 0.75, 4.5}, {0.75, 0.75, 0.75}};
+    std::vector<std::array<double, 3>> upper = {{8.25, 4.5, 4.5}, {8.25, 8.25, 4.5}, {8.25, 8.25, 8.25}};
+
+    // the position of the ghost particles that interact with the upper particle partner (for computing the expected
+    // forces)
+    std::vector<std::array<double, 3>> shifted_upper = {{-0.75, 4.5, 4.5}, {-0.75, -0.75, 4.5}, {-0.75, -0.75, -0.75}};
+
+    const forces::LennardJones force(3);
+
+    // we check one pair at a time
+    for (std::size_t i = 0; i < lower.size(); ++i) {
+        InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 9}, periodic, true, 3.0);
+
+        container.emplaceBack(lower[i], {0.0, 0.0, 0.0}, 1.0, 0, 1, 5);
+        container.emplaceBack(upper[i], {0.0, 0.0, 0.0}, 1.0, 1, 1, 5);
+
+        container.updateForce(force, no_field);
+
+        // check the ghost particles are gone
+        ASSERT_EQ(container.size(), 2);
+
+        // check that the partilces feel the right forces
+        const auto f_lower = container.getConstHandle(0).getF();
+        const auto f_upper = container.getConstHandle(1).getF();
+
+        const auto expected_force = ljForce(lower[i], shifted_upper[i]);
+        EXPECT_EQ(f_lower, expected_force);
+        EXPECT_EQ(f_upper, -1.0 * expected_force);
+    }
+}
+
+// Test that a cell in a halo corner that would be deleted by outflow is actually deleted and not moved to the boundary
+// by the periodic boundary condition.
+TEST(PeriodicBoundariesTest, outflowCornerIsDeleted) {
+    constexpr std::array<std::array<BoundaryCondition, 2>, 3> periodic_x{
+        {{PERIODIC, PERIODIC}, {OUTFLOW, OUTFLOW}, {OUTFLOW, OUTFLOW}}};
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, periodic_x, false, 3.0);
+
+    // particles in all four corners that should get deleted because they sit in an outflow boundary
+    container.emplaceBack({-0.5, -0.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, 0);
+    container.emplaceBack({9.5, -0.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, 1);
+    container.emplaceBack({-0.5, 9.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, 2);
+    container.emplaceBack({9.5, 9.5, 0.0}, {0.0, 0.0, 0.0}, 1.0, 3);
+
+    const CallCountingForce force;
+    container.updateForce(force, no_field);
+
+    ASSERT_EQ(container.size(), 0);
+}
+
+// Test that a halo corner with both a periodic and an outflow / reflective boundary does not interact with the opposing
+// corner but does interact with the opposite side on the periodic axis.
+TEST(PeriodicBoundariesTest, cornerWithNonPeriodicBoundary) {
+    const forces::LennardJones force(3);
+
+    constexpr std::array<std::array<BoundaryCondition, 2>, 3> conditions{
+        {{PERIODIC, PERIODIC}, {REFLECTING, REFLECTING}, {OUTFLOW, OUTFLOW}}};
+    InspectableLinkedCellsContainer container({0, 0, 0}, {9, 9, 1}, conditions, false, 3.0);
+
+    // particle in a corner, particle on the opposite side of the periodic boundary and particle in the opposing corner
+    // -> only the opposing side particle should feel any force
+    container.emplaceBack({0.75, 0.75, 0.0}, {0.0, 0.0, 0.0}, 1.0, 0, 1, 5);
+    container.emplaceBack({8.25, 0.75, 0.0}, {0.0, 0.0, 0.0}, 1.0, 1, 1, 5);
+    container.emplaceBack({8.25, 8.25, 0.0}, {0.0, 0.0, 0.0}, 1.0, 2, 1, 5);
+
+    container.updateForce(force, no_field);
+
+    ASSERT_EQ(container.size(), 3);
+
+    // the corner particle only feels the opposite side particle shifted across the x boundary
+    const auto expected_force = ljForce({0.75, 0.75, 0.0}, {-0.75, 0.75, 0.0});
+    EXPECT_EQ(container.getConstHandle(0).getF(), expected_force);
+    EXPECT_EQ(container.getConstHandle(1).getF(), -1.0 * expected_force);
+
+    // the opposing corner does not feel any force as the ghost particle would sit behind the reflective boundary which
+    // is not allowed.
+    EXPECT_EQ(container.getConstHandle(2).getF(), (std::array{0.0, 0.0, 0.0}));
 }

@@ -52,6 +52,7 @@ class InspectableLinkedCellsContainer : public LinkedCellContainer {
     using LinkedCellContainer::indexToCellPosition;
     using LinkedCellContainer::inner_cells;
     using LinkedCellContainer::isHaloCell;
+    using LinkedCellContainer::periodic_cells;
     using ParticleContainer::data;
     using ParticleContainer::deleteParticles;
 };
